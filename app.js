@@ -42,7 +42,7 @@ async function boot() {
   S.expirado = !S.profile.is_admin && S.profile.valid_until && new Date(S.profile.valid_until) < new Date();
   $('#hdr').innerHTML = `${esc(S.profile.nome || S.user.email)} <button class="s" id="btnAval" style="margin-left:8px;padding:4px 10px">Avaliar o app</button>`;
   $('#btnAval').onclick = renderPesquisa;
-  document.querySelector('#nav [data-t="admin"]').style.display = S.profile.is_admin ? '' : 'none';
+  document.querySelector('#maisFolha [data-t="admin"]').style.display = S.profile.is_admin ? '' : 'none';
   if (S.expirado) { $('#nav').style.display = 'none'; return renderExpirado(); }
   if ((S.profile.config || {}).consent_v !== CONSENT_V) { $('#nav').style.display = 'none'; return renderConsentimento(); }
   const { data: a } = await sb.from('assessments').select('*').order('created_at', { ascending: false }).limit(1);
@@ -346,10 +346,14 @@ function renderLogin(modo = 'entrar') {
 }
 
 // ---------- Navegação ----------
-document.querySelectorAll('#nav button').forEach((b) => (b.onclick = () => go(b.dataset.t)));
+const abrirMais = (abrir) => { $('#maisFolha').style.display = $('#maisFundo').style.display = abrir ? 'block' : 'none'; };
+document.querySelectorAll('#nav button, #maisFolha button').forEach((b) => (b.onclick = () => (b.dataset.t === 'mais' ? abrirMais($('#maisFolha').style.display === 'none') : go(b.dataset.t))));
+$('#maisFundo').onclick = () => abrirMais(false);
 function go(t) {
-  S.tab = t;
-  document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
+  S.tab = t; abrirMais(false);
+  const fixas = ['inicio', 'hoje', 'relatorio'];
+  document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === t || (b.dataset.t === 'mais' && !fixas.includes(t))));
+  document.querySelectorAll('#maisFolha button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
   ({ ajuda: renderAjuda, inicio: renderInicio, hoje: renderHoje, plano: renderPlano, avaliacao: renderAvaliacao, exames: renderExames, emocional: renderEmocional, relatorio: renderRelatorio, admin: renderAdmin, receitas: renderReceitas, compras: renderCompras, nutrientes: renderNutrientes, medico: renderMedico, lembretes: renderLembretes, privacidade: renderPrivacidade, medidas: renderMedidas }[t])();
   window.scrollTo(0, 0);
 }

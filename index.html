@@ -49,6 +49,13 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 details>summary{cursor:pointer}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid rgba(0,0,0,.08);padding:5px 4px;text-align:left;vertical-align:top}
 @media print{header,nav,#nav,footer,.noprint{display:none!important}body{background:#fff!important;color:#000}.card{box-shadow:none!important;border:0!important}}
+#maisFundo{position:fixed;inset:0;background:rgba(20,18,40,.35);z-index:6}
+#maisFolha{position:fixed;left:10px;right:10px;bottom:78px;max-width:700px;margin:0 auto;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:12px;z-index:7;box-shadow:0 12px 32px rgba(31,29,43,.25)}
+.mais-grade{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mais-grade button{border:1px solid var(--bd);background:var(--bg);border-radius:14px;padding:12px 8px;font-size:14px;text-align:left;font-family:inherit;color:inherit}
+.mais-grade button.on{background:var(--ac);color:#fff}
+.mais-grade .largo{grid-column:1/-1}
+nav button{line-height:1.25}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
@@ -57,15 +64,23 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <main id="app"><div class="card">Carregando…</div></main>
 <footer style="max-width:720px;margin:-80px auto 90px;padding:0 12px;font-size:13px;color:var(--mut)"><b>Aviso:</b> o questionário serve para personalizar a rotina e as sugestões. Ele não é diagnóstico e não substitui o médico ou o nutricionista. Mudanças em remédios dependem sempre do médico.</footer>
 <nav id="nav" style="display:none">
-  <button data-t="inicio">Início</button>
-  <button data-t="hoje">Registrar</button>
-  <button data-t="plano">Plano</button>
-  <button data-t="avaliacao">Avaliação</button>
-  <button data-t="exames">Exames</button>
-  <button data-t="emocional">Emocional</button>
-  <button data-t="relatorio">Relatórios</button>
-  <button data-t="admin" style="display:none">Admin</button>
+  <button data-t="inicio">🏠<br>Início</button>
+  <button data-t="hoje">✏️<br>Registrar</button>
+  <button data-t="relatorio">📊<br>Relatório</button>
+  <button data-t="mais">☰<br>Mais</button>
 </nav>
+<div id="maisFundo" style="display:none"></div>
+<div id="maisFolha" style="display:none">
+  <div class="mais-grade">
+    <button data-t="plano">📋 Meu plano</button><button data-t="receitas">👩‍🍳 Receitas</button>
+    <button data-t="compras">🛒 Compras</button><button data-t="nutrientes">🥗 Nutrientes</button>
+    <button data-t="medidas">📈 Medidas</button><button data-t="exames">🩺 Exames</button>
+    <button data-t="avaliacao">📝 Avaliação</button><button data-t="emocional">💛 Emocional</button>
+    <button data-t="medico" class="largo">🩺 Relatório para o médico</button>
+    <button data-t="lembretes">🔔 Lembretes</button><button data-t="privacidade">🔒 Privacidade</button>
+    <button data-t="ajuda">🎓 Como usar</button><button data-t="admin" style="display:none">⚙️ Administração</button>
+  </div>
+</div>
 <div id="toast" class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="data.js"></script>

@@ -1,8 +1,9 @@
 // Treinamento de uso do sistema. Atualize este arquivo sempre que o app mudar
 // e aumente a VERSAO para que todos vejam o aviso de novidades.
 window.AJUDA = {
-  VERSAO: '2.1 — 20/12/2026',
+  VERSAO: '2.2 — 20/12/2026',
   NOVIDADES: [
+    'Versão 2.2: menu de baixo mais simples, com Início, Registrar, Relatório e o botão Mais. Em Mais ficam todas as outras telas: plano, receitas, compras, nutrientes, medidas, exames, avaliação, emocional, relatório para o médico, lembretes, privacidade e treinamento.',
     'Versão 2.1: porções do plano modelo maiores para dar energia suficiente e proteger os músculos (cerca de 2.000 kcal por dia, em média): mais raiz no almoço, azeite na salada e na verdura, banana junto da fruta da tarde, ceia e sopa maiores e um pouco mais de proteína. O fígado ficou em 100 g, uma vez por semana.',
     'Versão 2.0: o plano modelo agora tem receitas com ingredientes e modo de preparo, num rodízio de 4 semanas. As quantidades ficam iguais; só o prato muda.',
     'Botão "Comi como planejado" em cada refeição: preenche tudo de uma vez.',
@@ -30,8 +31,8 @@ window.AJUDA = {
       'Seu acesso tem validade. Você vê a data no painel de início quando faltar uma semana.'
     ]},
     { t: '1. Comece pela avaliação', p: [
-      'Toque em Avaliação e responda o questionário. Pode deixar em branco o que não souber.',
-      'As respostas geram alertas de saúde no painel e sugestões de mudança na aba Plano.',
+      'Toque em Mais → Avaliação e responda o questionário. Pode deixar em branco o que não souber.',
+      'As respostas geram alertas de saúde no painel e sugestões de mudança em Mais → Meu plano.',
       'Para medir a cintura, siga o desenho que aparece na pergunta: fita no meio entre a última costela e o osso do quadril, sem apertar.',
       'Algumas perguntas mudam conforme o sexo informado no primeiro bloco.',
       'No bloco de vacinas, marque Em dia, Atrasada ou Não sei. Vacina atrasada gera o lembrete para levar a caderneta à unidade de saúde.',
@@ -58,7 +59,7 @@ window.AJUDA = {
       'Em Exames, escolha o exame, a data da coleta, o valor e a referência mínima e máxima do seu laudo.',
       'A lista de exames muda conforme o sexo: PSA e testosterona aparecem para homens; estradiol e FSH para mulheres.',
       'O app mostra se está na faixa, alto ou baixo, e se subiu ou desceu em relação ao anterior.',
-      'Quando o resultado pede mudança na alimentação ou no exercício, aparece uma sugestão na aba Plano.'
+      'Quando o resultado pede mudança na alimentação ou no exercício, aparece uma sugestão em Mais → Meu plano.'
     ]},
     { t: '5. Programa emocional', p: [
       'Em Emocional, toque em Começar o programa. São 10 semanas, uma característica por semana.',
