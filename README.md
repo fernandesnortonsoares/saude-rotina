@@ -20,6 +20,14 @@ Paleta principal índigo e violeta com destaque coral (`--ac`, `--ac2`), fonte N
 | `ajuda.js` | Treinamento de uso do sistema e novidades da versão |
 | `manifest.json`, `icon.svg` | Instalação no celular |
 
+## Versão 2.3 (20/12/2026)
+
+- `v3.js`: barra de baixo no padrão do Cupom, uai! (presa embaixo, ícones de traço, aba ativa com risco em cima), tela Mais em sanfona com quadros em 2 colunas e o último tocado em destaque, botão "‹ Mais" nas telas do Mais.
+- Frase do dia (`FRASES`, 100 frases escritas pela equipe, sem fé), troca diária.
+- Treino pelo tempo (`EXS`, `montarTreino`): 5 a 30 minutos, tira exercícios conforme joelho, coluna, ombro e pressão na avaliação; cronômetro com voz (speechSynthesis). Grava em `daily_logs` treino.
+- Registrar por voz: reconhecimento de fala do navegador (Chrome, pt-BR, gratuito) e interpretação local (`interpretarFala`): refeições com exceções, copos ou litros de água, treino e nota do sono. Sempre pede confirmação antes de gravar.
+- A tela de exercícios será revista com o conteúdo que o Norton compartilhou com a help2u no Instagram.
+
 ## Versão 2.2 (20/12/2026)
 
 - Menu de baixo com 3 telas fixas (Início, Registrar, Relatório) e o botão Mais, que abre uma folha (`#maisFolha`) com as demais telas. Administração só aparece para administradores.

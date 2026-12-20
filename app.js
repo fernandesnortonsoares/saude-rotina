@@ -42,7 +42,6 @@ async function boot() {
   S.expirado = !S.profile.is_admin && S.profile.valid_until && new Date(S.profile.valid_until) < new Date();
   $('#hdr').innerHTML = `${esc(S.profile.nome || S.user.email)} <button class="s" id="btnAval" style="margin-left:8px;padding:4px 10px">Avaliar o app</button>`;
   $('#btnAval').onclick = renderPesquisa;
-  document.querySelector('#maisFolha [data-t="admin"]').style.display = S.profile.is_admin ? '' : 'none';
   if (S.expirado) { $('#nav').style.display = 'none'; return renderExpirado(); }
   if ((S.profile.config || {}).consent_v !== CONSENT_V) { $('#nav').style.display = 'none'; return renderConsentimento(); }
   const { data: a } = await sb.from('assessments').select('*').order('created_at', { ascending: false }).limit(1);
@@ -111,7 +110,7 @@ async function renderInicio() {
   const ring = `<svg viewBox="0 0 120 120" style="width:104px;flex:none"><circle cx="60" cy="60" r="50" stroke="rgba(255,255,255,.25)" stroke-width="12" fill="none"/><circle cx="60" cy="60" r="50" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="${(pct / 100) * 314} 314" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">${pct}%</text><text x="60" y="78" text-anchor="middle" font-size="11" fill="#fff">da dieta</text></svg>`;
   let h = `<div class="card hero" style="display:flex;gap:14px;align-items:center"><div style="flex:1"><h2 style="font-size:22px;margin:0 0 4px">${saud}${nome ? ', ' + esc(nome) : ''}!</h2><p class="mut" style="margin:0 0 8px">${fmtDia(hoje)}</p><div style="font-size:14px">${'⭐'.repeat(pts)}${'☆'.repeat(5 - pts)} metas do dia</div><div style="font-size:13px;opacity:.9;margin-top:4px">Sono, água, treino, humor e dieta completa</div></div>${ring}</div>`;
   if ((S.profile.config || {}).ajuda_versao !== window.AJUDA.VERSAO) h += `<div class="alert">${(S.profile.config || {}).ajuda_versao ? 'O app foi atualizado. Veja as novidades e como usar.' : 'Primeira vez aqui? Veja o treinamento rápido de como usar o app.'} <button class="s" data-go="ajuda">Abrir treinamento</button></div>`;
-  h += validadeHTML() + lemb + alertasHTML() + (await conquistasHTML());
+  h += fraseHTML() + validadeHTML() + lemb + alertasHTML() + (await conquistasHTML());
   h += `<div class="card"><h2>Hoje</h2><div class="grid2">
     <div class="met"><span class="mut">Sono registrado</span><b>${sono ? (sono.qualidade != null ? sono.qualidade + '/10' : 'sim') : '—'}</b></div>
     <div class="met"><span class="mut">Itens do plano</span><b>${feitos}/${plan.length}</b></div>
@@ -346,15 +345,18 @@ function renderLogin(modo = 'entrar') {
 }
 
 // ---------- Navegação ----------
-const abrirMais = (abrir) => { $('#maisFolha').style.display = $('#maisFundo').style.display = abrir ? 'block' : 'none'; };
-document.querySelectorAll('#nav button, #maisFolha button').forEach((b) => (b.onclick = () => (b.dataset.t === 'mais' ? abrirMais($('#maisFolha').style.display === 'none') : go(b.dataset.t))));
-$('#maisFundo').onclick = () => abrirMais(false);
+const NOMES_NAV = { inicio: 'Início', hoje: 'Registrar', relatorio: 'Relatório', mais: 'Mais' };
+document.querySelectorAll('#nav button').forEach((b) => { b.innerHTML = svgIc(b.dataset.t) + NOMES_NAV[b.dataset.t]; b.onclick = () => go(b.dataset.t); });
 function go(t) {
-  S.tab = t; abrirMais(false);
+  S.tab = t;
   const fixas = ['inicio', 'hoje', 'relatorio'];
   document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === t || (b.dataset.t === 'mais' && !fixas.includes(t))));
-  document.querySelectorAll('#maisFolha button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
-  ({ ajuda: renderAjuda, inicio: renderInicio, hoje: renderHoje, plano: renderPlano, avaliacao: renderAvaliacao, exames: renderExames, emocional: renderEmocional, relatorio: renderRelatorio, admin: renderAdmin, receitas: renderReceitas, compras: renderCompras, nutrientes: renderNutrientes, medico: renderMedico, lembretes: renderLembretes, privacidade: renderPrivacidade, medidas: renderMedidas }[t])();
+  const fn = { ajuda: renderAjuda, inicio: renderInicio, hoje: renderHoje, plano: renderPlano, avaliacao: renderAvaliacao, exames: renderExames, emocional: renderEmocional, relatorio: renderRelatorio, admin: renderAdmin, receitas: renderReceitas, compras: renderCompras, nutrientes: renderNutrientes, medico: renderMedico, lembretes: renderLembretes, privacidade: renderPrivacidade, medidas: renderMedidas, mais: renderMais, treino: renderTreino }[t];
+  Promise.resolve(fn()).then(() => {
+    if (S.tab !== t || !TELAS_MAIS.includes(t) || $('#voltarMais')) return;
+    $('#app').insertAdjacentHTML('afterbegin', voltarMaisHTML(t));
+    $('#voltarMais').onclick = () => go('mais');
+  });
   window.scrollTo(0, 0);
 }
 
@@ -443,6 +445,7 @@ async function renderHoje() {
   ]);
   const logPorItem = {}; (logs || []).forEach((l) => { if (l.plan_item_id) logPorItem[l.plan_item_id] = l; });
   let h = `<div class="card row" style="justify-content:space-between"><button class="s" id="dprev">◀</button><b>${fmtDia(dia)}</b><button class="s" id="dnext">▶</button></div>`;
+  h += vozHTML();
   if (!itens || !itens.length) h += `<div class="alert">Seu plano ainda está vazio. Vá em <b>Plano</b> para carregar o plano modelo ou montar o seu.</div>`;
 
   // Sono
@@ -532,6 +535,7 @@ async function renderHoje() {
 
   const cb = $('#campBtn'); if (cb) cb.onclick = renderPesquisa;
   const sbn = $('#semBtn'); if (sbn) sbn.onclick = renderSemanal;
+  ligarVoz(dia);
   $('#m_save').onclick = () => setDaily(dia, 'medidas', { peso: num($('#m_peso').value), pas: num($('#m_pas').value), pad: num($('#m_pad').value), glicemia: num($('#m_gli').value) }).then(() => toast('Medidas salvas')).catch(err);
   document.querySelectorAll('.verrec').forEach((a) => (a.onclick = (e) => { e.preventDefault(); mostraReceita(a.dataset.rk); }));
   document.querySelectorAll('.comi').forEach((b) => (b.onclick = () => { document.querySelectorAll(`.ml[data-meal="${b.dataset.meal}"]`).forEach((i) => { if (i.dataset.plan) i.value = i.dataset.plan; }); $('#ml_save').click(); }));

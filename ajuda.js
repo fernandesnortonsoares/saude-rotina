@@ -1,8 +1,12 @@
 // Treinamento de uso do sistema. Atualize este arquivo sempre que o app mudar
 // e aumente a VERSAO para que todos vejam o aviso de novidades.
 window.AJUDA = {
-  VERSAO: '2.2 — 20/12/2026',
+  VERSAO: '2.3 — 20/12/2026',
   NOVIDADES: [
+    'Versão 2.3: barra de baixo nova, presa na borda, com ícones. A tela Mais agora é uma tela inteira com grupos que abrem e fecham (Alimentação, Corpo e saúde, Emocional e avaliação, Cadastro e ajuda). Nas telas do Mais, o botão "‹ Mais" volta para ela.',
+    'Frase do dia no Início, uma por dia, para compartilhar no WhatsApp.',
+    'Treino pelo tempo: escolha 5, 10, 15, 20 ou 30 minutos e o app monta o treino, tirando exercícios que forçam o que você marcou na avaliação. A voz guia cada exercício.',
+    'Registrar por voz: toque em "Falar como foi o dia", fale e confira antes de gravar.',
     'Versão 2.2: menu de baixo mais simples, com Início, Registrar, Relatório e o botão Mais. Em Mais ficam todas as outras telas: plano, receitas, compras, nutrientes, medidas, exames, avaliação, emocional, relatório para o médico, lembretes, privacidade e treinamento.',
     'Versão 2.1: porções do plano modelo maiores para dar energia suficiente e proteger os músculos (cerca de 2.000 kcal por dia, em média): mais raiz no almoço, azeite na salada e na verdura, banana junto da fruta da tarde, ceia e sopa maiores e um pouco mais de proteína. O fígado ficou em 100 g, uma vez por semana.',
     'Versão 2.0: o plano modelo agora tem receitas com ingredientes e modo de preparo, num rodízio de 4 semanas. As quantidades ficam iguais; só o prato muda.',
@@ -31,7 +35,7 @@ window.AJUDA = {
       'Seu acesso tem validade. Você vê a data no painel de início quando faltar uma semana.'
     ]},
     { t: '1. Comece pela avaliação', p: [
-      'Toque em Mais → Avaliação e responda o questionário. Pode deixar em branco o que não souber.',
+      'Toque em Mais → Emocional e avaliação → Avaliação e responda o questionário. Pode deixar em branco o que não souber.',
       'As respostas geram alertas de saúde no painel e sugestões de mudança em Mais → Meu plano.',
       'Para medir a cintura, siga o desenho que aparece na pergunta: fita no meio entre a última costela e o osso do quadril, sem apertar.',
       'Algumas perguntas mudam conforme o sexo informado no primeiro bloco.',
@@ -78,7 +82,13 @@ window.AJUDA = {
       'A tela Receitas mostra os pratos de qualquer dia; use as setas para ver os próximos.',
       'Em Lista de compras escolha semanal ou mensal e quantas pessoas comem em casa. Marque o que já tem e informe preços para ver o total. Frutas e verduras: compre toda semana.'
     ]},
-    { t: '8. Nutrientes e medidas', p: [
+    { t: '8. Voz, treino e frase do dia', p: [
+      'Em Registrar, toque em "Falar como foi o dia" e fale normalmente, citando as refeições. Ex.: "comi tudo no café, no almoço não comi a mandioca, bebi 8 copos de água e fiz o treino".',
+      'O app mostra o que entendeu. Toque em "Está certo, gravar" ou em "Falar de novo". A voz funciona no Chrome e precisa da permissão do microfone.',
+      'Em Mais → Corpo e saúde → Treino pelo tempo, escolha os minutos que tem. Toque em Começar e a voz avisa cada exercício e quando trocar. No fim, toque em "Fiz o treino hoje".',
+      'A frase do dia aparece no Início e muda todos os dias.'
+    ]},
+    { t: '8b. Nutrientes e medidas', p: [
       'A tela Nutrientes mostra o que você comeu no dia (ou o que o plano oferece) contra a sua meta de cada vitamina e mineral.',
       'Vermelho é faltando, amarelo quase lá, verde completo e o sinal de proibido é acima do limite. Toque numa refeição para ver só ela.',
       'As metas mudam com idade, sexo, peso, condições da avaliação e exames. A dica de como completar é sempre com alimentos, nunca com suplementos.',
