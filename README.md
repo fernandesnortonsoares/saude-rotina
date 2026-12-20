@@ -20,6 +20,14 @@ Paleta principal índigo e violeta com destaque coral (`--ac`, `--ac2`), fonte N
 | `ajuda.js` | Treinamento de uso do sistema e novidades da versão |
 | `manifest.json`, `icon.svg` | Instalação no celular |
 
+## Versão 2.6 (20/12/2026)
+
+- `v6.js`: receitas geradas por combinação (proteínas × 8 preparos, saladas, verduras × 4 preparos, raízes × 4 preparos, frutas × acompanhamento, ovos, sopas, ceias), cerca de 320 no total; frutas da estação (`meses`); rodízio `semanaISO*7 + dia` sem repetir em dias seguidos; trocas e "não gostei" em `profiles.config` (`trocas`, `nao_gostei`); porções por objetivo (`fatorPorcao`: emagrecer 0,85, ganhar 1,15), aplicadas em `planejado`, lista de compras e nutrientes; filtros por tempo de cozinhar e economia.
+- Treinos por perfil (`EXS2`, `nivelUsuario`, `locaisUsuario`): casa, halteres, elástico, academia, ar livre e sentado; níveis com progressão a cada 4 semanas; semana montada (`tipoDoDia`), minutos semanais, lista de segurança, 45 e 60 minutos.
+- 61 missões (`missoesDoDia` sem repetir em dias seguidos), 380 frases, 12 desafios mensais, bônus do dia, 40+ medalhas, 52 práticas emocionais, respiração em 4 ritmos.
+- Avaliação: `nivel`, `local_treino`, `apoio_em_pe`, `trabalho_tipo`, `trabalho_turno`, `cozinhar_tempo`, `economizar`.
+- Edge Function `lembretes` v4: textos sorteados, pausa ativa configurável (`levantar_min`), caminhada pós-refeição (`caminhar`) e respiração às 21:30 (`respirar`, abre `?ir=respirar`).
+
 ## Versão 2.5 (20/12/2026)
 
 - `v5.js`: desenhos animados originais dos exercícios (`ANIM`, poses A/B interpoladas, desenhados em SVG; desligáveis em `config.sem_animacao` e respeitando "reduzir movimento"), exercícios novos e dia leve, respiração guiada (`renderRespirar`), jejum opcional com bloqueio (`jejumBloqueio`), dica da fruta, 4 pilares no relatório semanal, frases novas.

@@ -236,7 +236,8 @@ async function renderInicioV4() {
 }
 // atalho vindo da notificação "Bebi 1 copo"
 async function tratarAtalhoBeber() {
-  const u = new URL(location.href), ml = Number(u.searchParams.get('beber'));
+  const u = new URL(location.href), ml = Number(u.searchParams.get('beber')), ir = u.searchParams.get('ir');
+  if (ir) { history.replaceState(null, '', location.pathname); setTimeout(() => go(ir), 900); return; }
   if (!ml) return;
   history.replaceState(null, '', location.pathname);
   try { await adicionarLiquido(hojeISO(), 'agua', ml); toast('1 copo de água registrado 💧'); } catch (e) { err(e); }

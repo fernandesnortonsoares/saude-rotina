@@ -174,10 +174,10 @@ renderTreino = async function () {
   document.querySelectorAll('.tt').forEach((b) => (b.onclick = () => { S.treinoTipo = b.dataset.t; renderTreino(); }));
   $('#semAnim').onchange = (e) => saveConfig({ sem_animacao: e.target.checked }).then(renderTreino);
   // desenho em cada exercício
-  document.querySelectorAll('#app .it').forEach((it) => { const nome = it.querySelector('b')?.textContent; if (ANIM[nome]) it.insertAdjacentHTML('afterbegin', `<div style="flex:none">${animSVG(nome, 76)}</div>`), (it.style.gridTemplateColumns = '80px 1fr auto'); });
+  document.querySelectorAll('#app .it').forEach((it) => { const nome = (it.querySelector('b')?.textContent || '').replace(/ \((fácil|médio|difícil)\)$/, ''); if (ANIM[nome]) it.insertAdjacentHTML('afterbegin', `<div style="flex:none">${animSVG(nome, 76)}</div>`), (it.style.gridTemplateColumns = '80px 1fr auto'); });
   // desenho grande no cronômetro
   const ct = $('#cronTxt'); if (ct) ct.insertAdjacentHTML('beforebegin', '<div id="cronAnim" style="display:flex;justify-content:center"></div>');
-  const obs = new MutationObserver(() => { const nome = ($('#cronTxt')?.textContent || '').split(' · ')[0]; const box = $('#cronAnim'); if (box && ANIM[nome] && box.dataset.ex !== nome) { box.dataset.ex = nome; box.innerHTML = animSVG(nome, 190); animarExercicios(); } });
+  const obs = new MutationObserver(() => { const nome = ($('#cronTxt')?.textContent || '').split(' · ')[0].replace(/ \((fácil|médio|difícil)\)$/, ''); const box = $('#cronAnim'); if (box && ANIM[nome] && box.dataset.ex !== nome) { box.dataset.ex = nome; box.innerHTML = animSVG(nome, 190); animarExercicios(); } });
   if (ct) obs.observe(ct, { childList: true, characterData: true, subtree: true });
   $('#app').insertAdjacentHTML('beforeend', `<div class="card"><button class="b" id="irResp" style="width:100%">🌬️ Respiração guiada de 2 minutos</button></div>`);
   $('#irResp').onclick = () => go('respirar');

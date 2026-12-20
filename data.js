@@ -163,7 +163,11 @@ APPDATA.QUESTIONARIO = [
     ['almoca', 'Que horas almoça', 'h'],
     ['marmita', 'Leva marmita', 's'],
     ['dorme', 'Que horas vai dormir', 'h'],
-    ['dia_especial', 'Dia diferente na semana (ex.: noite em família)', 't']
+    ['dia_especial', 'Dia diferente na semana (ex.: noite em família)', 't'],
+    ['trabalho_tipo', 'Como é o seu trabalho', 'u', ['Sentado a maior parte do tempo', 'Em pé ou andando', 'Braçal ou em pé', 'Não trabalho fora']],
+    ['trabalho_turno', 'Horário de trabalho', 'u', ['De dia', 'À noite', 'Em turnos que mudam']],
+    ['cozinhar_tempo', 'Tempo para cozinhar', 'u', ['Quase nada (até 15 min)', 'Até 30 min', 'Gosto de cozinhar']],
+    ['economizar', 'Precisa economizar no mercado', 'u', ['Não', 'Sim']]
   ]},
   { sec: 'Alimentação e bebidas', reav: true, q: [
     ['refeicoes', 'Quais refeições faz', 'm', ['Café da manhã', 'Lanche da manhã', 'Almoço', 'Lanche da tarde', 'Jantar', 'Lanche da noite', 'Ceia']],
@@ -197,7 +201,10 @@ APPDATA.QUESTIONARIO = [
   ]},
   { sec: 'Atividade física', reav: true, q: [
     ['atividade_atual', 'O que faz hoje', 'm', ['Nada', 'Caminhada', 'Escada', 'Academia', 'Esporte', 'Trabalho físico']],
-    ['tempo_treino', 'Tempo por dia para treinar', 'u', ['10 min', '15 min', '30 min', '45 min ou mais']],
+    ['nivel', 'Seu nível hoje', 'u', ['Parado há tempo', 'Iniciante', 'Intermediário', 'Avançado']],
+    ['local_treino', 'Onde pode treinar', 'm', ['Em casa', 'Academia', 'Ao ar livre', 'Sentado (cadeira de rodas ou limitação)']],
+    ['apoio_em_pe', 'Precisa de apoio para ficar em pé', 'u', ['Não', 'Sim']],
+    ['tempo_treino', 'Tempo por dia para treinar', 'u', ['5 min', '10 min', '15 min', '30 min', '45 min', '60 min ou mais']],
     ['horario_treino', 'Melhor horário', 'u', ['Antes do trabalho', 'Almoço', 'Depois do trabalho', 'Noite']],
     ['equipamentos', 'O que tem em casa', 'm', ['Escada', 'Cadeira firme', 'Mesa', 'Mochila', 'Elástico', 'Halteres', 'Colchonete']],
     ['escada_sensacao', 'Ao subir 1 andar de escada', 'u', ['Tranquilo', 'Cansado', 'Muito cansado', 'Com falta de ar']]

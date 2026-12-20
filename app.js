@@ -356,7 +356,7 @@ function go(t) {
   S.tab = t;
   const fixas = ['inicio', 'hoje', 'relatorio'];
   document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === t || (b.dataset.t === 'mais' && !fixas.includes(t))));
-  const fn = { ajuda: renderAjuda, inicio: renderInicio, hoje: renderHoje, plano: renderPlano, avaliacao: renderAvaliacao, exames: renderExames, emocional: renderEmocional, relatorio: renderRelatorio, admin: renderAdmin, receitas: renderReceitas, compras: renderCompras, nutrientes: renderNutrientes, medico: renderMedico, lembretes: renderLembretes, privacidade: renderPrivacidade, medidas: renderMedidas, mais: renderMais, treino: renderTreino, pesquisa: renderPesquisa, respirar: renderRespirar }[t];
+  const fn = { ajuda: renderAjuda, inicio: renderInicio, hoje: renderHoje, plano: renderPlano, avaliacao: renderAvaliacao, exames: renderExames, emocional: renderEmocionalV6, relatorio: renderRelatorio, admin: renderAdmin, receitas: renderReceitas, compras: renderCompras, nutrientes: renderNutrientes, medico: renderMedico, lembretes: renderLembretes, privacidade: renderPrivacidade, medidas: renderMedidas, mais: renderMais, treino: renderTreino, pesquisa: renderPesquisa, respirar: renderRespirar }[t];
   Promise.resolve(fn()).then(() => {
     if (S.tab !== t || !TELAS_MAIS.includes(t) || $('#voltarMais')) return;
     $('#app').insertAdjacentHTML('afterbegin', voltarMaisHTML(t));
@@ -475,7 +475,7 @@ async function renderHoje() {
     its.forEach((i) => {
       const l = logPorItem[i.id];
       const rk = i.receita ? receitaDoDia(i.receita, dia) : null, rc = rk ? RECEITAS[rk] : null;
-      const nome = rc ? rc.nome : i.alimento, plan = rc ? rc.peso : i.qtd, un = rc ? 'g' : i.unidade || '';
+      const nome = rc ? rc.nome : i.alimento, plan = rc ? planejado(i, dia) : i.qtd, un = rc ? 'g' : i.unidade || '';
       if (rc && !rc.peso) { h += `<div class="it"><div>${esc(nome)}<div class="plan">Sem registro de quantidade</div></div><span></span><span></span></div>`; return; }
       h += `<div class="it"><div>${esc(nome)}<div class="plan">Planejado: ${plan ?? '-'} ${esc(un)}${rc ? ` · <a href="#" class="verrec" data-rk="${rk}">ver receita</a>` : ''}</div></div>
       <input type="number" step="any" inputmode="decimal" class="ml" data-id="${i.id}" data-meal="${r.key}" data-nome="${esc(nome)}" data-un="${esc(un)}" data-plan="${plan ?? ''}" placeholder="comi" value="${l ? l.qtd ?? '' : ''}">
@@ -624,7 +624,7 @@ async function renderPlano() {
     }
     h += '</details>';
   }
-  h += jejumHTML();
+  h += dicasPerfilHTML() + jejumHTML();
   h += `<div class="card row"><button class="s" data-go2="lembretes">🔔 Lembretes</button><button class="s" data-go2="privacidade">🔒 Privacidade e meus dados</button><button class="s" id="sair">Sair da conta</button></div>`;
   $('#app').innerHTML = h;
   const pm = $('#p_modelo'); if (pm) pm.onclick = carregarModelo;

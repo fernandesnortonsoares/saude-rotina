@@ -1,8 +1,16 @@
 // Treinamento de uso do sistema. Atualize este arquivo sempre que o app mudar
 // e aumente a VERSAO para que todos vejam o aviso de novidades.
 window.AJUDA = {
-  VERSAO: '2.5 — 20/12/2026',
+  VERSAO: '2.6 — 20/12/2026',
   NOVIDADES: [
+    'Versão 2.6: muito mais variedade. Mais de 300 receitas (o mesmo alimento em vários preparos, com a mesma quantidade do plano), frutas da estação e nenhum prato repetido em dias seguidos.',
+    'Botões "Trocar hoje" e "Não gostei" nas receitas e no cartão Agora: o prato de que você não gosta não aparece mais.',
+    'Treino para todo tipo de pessoa: mais de 60 exercícios para casa, halteres, elástico, academia, ar livre e sentado (cadeira de rodas ou limitação), em níveis fácil, médio e difícil, que avançam a cada 4 semanas. Treinos de 5 a 60 minutos.',
+    'Sua semana de treino montada sozinha (força em dias alternados, caminhada ou dia leve nos outros) e o contador de 150 minutos por semana. Lista de segurança antes do treino.',
+    'Avaliação nova: nível, onde treina, apoio para ficar em pé, tipo e horário de trabalho, tempo para cozinhar e economia no mercado. As porções seguem o seu objetivo.',
+    'Mais de 60 missões, 380 frases do dia, desafio diferente a cada mês, bônus do dia, mais de 40 medalhas (algumas surpresa) e uma prática emocional por semana do ano.',
+    'Respiração em 4 ritmos (4-6, 5-5, caixa e abdominal), de 2, 5 ou 10 minutos.',
+    'Avisos no celular com textos que mudam, pausa ativa a cada 30, 45 ou 60 minutos, caminhada leve depois do almoço e do jantar e respiração antes de dormir.',
     'Versão 2.5: desenhos animados em cada exercício do treino e um desenho grande junto com o cronômetro. Quem preferir pode deixar os desenhos parados.',
     'Exercícios novos: postura na parede, andar para trás com apoio, alongamento cobra, alongamento da parte de trás das pernas e prancha com progressão. O treino considera idade, gestação e as limitações da avaliação.',
     'Dia leve: caminhada e alongamentos para os dias depois de um treino forte.',
@@ -114,6 +122,12 @@ window.AJUDA = {
       'Treinou forte ontem? Toque em "Dia leve" para caminhada e alongamentos.',
       'Para acalmar ou antes de dormir, use a Respiração guiada: acompanhe a bola crescendo (puxe) e diminuindo (solte devagar).',
       'Na avaliação, marque o que você não come e escreva o que não gosta. O plano e a lista de compras tiram esses alimentos.'
+    ]},
+    { t: '8d. Variedade, trocas e seu perfil', p: [
+      'Não gostou de um prato? Em Receitas ou no cartão Agora do Início, toque em "Trocar hoje" (só hoje) ou "Não gostei" (some de vez). Em Receitas dá para voltar a mostrar os pratos escondidos.',
+      'Responda o bloco Atividade física e Rotina da avaliação: o treino muda conforme seu nível, o lugar onde treina e se precisa de apoio. O cardápio muda conforme seu tempo para cozinhar e se precisa economizar.',
+      'No Treino você vê a semana planejada e os minutos de atividade. Toque em "+ Registrar caminhada" quando caminhar fora do app.',
+      'Em Lembretes, escolha de quanto em quanto tempo quer a pausa ativa e ative a caminhada leve e a respiração antes de dormir.'
     ]},
     { t: '8b. Nutrientes e medidas', p: [
       'A tela Nutrientes mostra o que você comeu no dia (ou o que o plano oferece) contra a sua meta de cada vitamina e mineral.',
