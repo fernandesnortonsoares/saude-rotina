@@ -20,6 +20,13 @@ Paleta principal índigo e violeta com destaque coral (`--ac`, `--ac2`), fonte N
 | `ajuda.js` | Treinamento de uso do sistema e novidades da versão |
 | `manifest.json`, `icon.svg` | Instalação no celular |
 
+## Versão 2.5 (20/12/2026)
+
+- `v5.js`: desenhos animados originais dos exercícios (`ANIM`, poses A/B interpoladas, desenhados em SVG; desligáveis em `config.sem_animacao` e respeitando "reduzir movimento"), exercícios novos e dia leve, respiração guiada (`renderRespirar`), jejum opcional com bloqueio (`jejumBloqueio`), dica da fruta, 4 pilares no relatório semanal, frases novas.
+- Restrições por pessoa: `receitaDoDia` filtra as receitas por `nao_come`, `alergias`, `dieta_tipo`, `nao_gosta` e marca `acucar` para quem tem diabetes; sem opção, mostra `vazio`. Alimentos novos: arroz, feijão, aveia, pão integral, mel, tâmara, berinjela, gengibre.
+- Edge Function `lembretes` v3: lembrete opcional para levantar (dias úteis, 9h às 17h).
+- Ideias vindas dos posts compartilhados pelo Norton com a help2u no Instagram (só as ideias; nenhum texto ou desenho copiado).
+
 ## Versão 2.4 (20/12/2026)
 
 - `v4.js`: Início novo (`renderInicioV4`), líquidos (`daily_logs` categoria `liquidos` com `itens: [tipo, ml, hora]`, mantendo `agua.copos` em dia para os relatórios antigos; sopa da noite somada sozinha), pontos (`avaliarDia`), sequência com dias de folga (`calcularSequencia`, guardada em `profiles.config`: `folgas`, `folga_dias`, `folga_ganha_ate`, `resumo`), missões do dia (`MISSOES`, manuais em `daily_logs` `missoes`), missão do mês, níveis (`NIVEIS`), comemoração e dupla de meta.

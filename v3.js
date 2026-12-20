@@ -20,6 +20,7 @@ const IC = {
   avaliacao: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
   lembretes: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   privacidade: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  respirar: '<path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/>',
   pesquisa: '<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
   ajuda: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
   admin: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>',
@@ -44,6 +45,7 @@ async function renderMais() {
     compras: ['Lista de compras', 'Semanal ou mensal'],
     nutrientes: ['Nutrientes', 'Vitaminas e minerais'],
     treino: ['Treino pelo tempo', '5 a 30 minutos, em casa'],
+    respirar: ['Respiração guiada', '2 minutos para acalmar'],
     medidas: ['Medidas', med.peso ? `${String(med.peso).replace('.', ',')} kg hoje` : 'Peso, pressão, glicemia'],
     exames: ['Exames', nEx ? `${nEx} registrado${nEx > 1 ? 's' : ''}` : 'Registre os resultados'],
     medico: ['Relatório para o médico', 'Imprimir ou PDF'],
@@ -57,7 +59,7 @@ async function renderMais() {
   };
   const G = [
     ['g-alim', 'Alimentação', 'Plano, receitas, compras…', 'receitas', 'laranja', ['plano', 'receitas', 'compras', 'nutrientes']],
-    ['g-saude', 'Corpo e saúde', 'Treino, medidas, exames…', 'treino', '', ['treino', 'medidas', 'exames', 'medico']],
+    ['g-saude', 'Corpo e saúde', 'Treino, respiração, medidas…', 'treino', '', ['treino', 'respirar', 'medidas', 'exames', 'medico']],
     ['g-mente', 'Emocional e avaliação', 'Lições e questionário', 'emocional', 'laranja', ['emocional', 'avaliacao']],
     ['g-ajuda', 'Cadastro e ajuda', 'Lembretes, privacidade…', 'ajuda', '', ['lembretes', 'privacidade', 'ajuda', 'pesquisa', ...(S.profile.is_admin ? ['admin'] : [])]]
   ];
@@ -67,7 +69,7 @@ async function renderMais() {
   document.querySelectorAll('[data-ir]').forEach((b) => (b.onclick = () => { ultimoMais = b.dataset.ir; go(b.dataset.ir); }));
 }
 // telas que pertencem ao Mais: o botão Voltar volta para ele
-const TELAS_MAIS = ['plano', 'receitas', 'compras', 'nutrientes', 'treino', 'medidas', 'exames', 'medico', 'emocional', 'avaliacao', 'lembretes', 'privacidade', 'ajuda', 'admin'];
+const TELAS_MAIS = ['plano', 'receitas', 'compras', 'nutrientes', 'treino', 'respirar', 'medidas', 'exames', 'medico', 'emocional', 'avaliacao', 'lembretes', 'privacidade', 'ajuda', 'admin'];
 function voltarMaisHTML(t) { return TELAS_MAIS.includes(t) ? `<button class="voltar-mais" id="voltarMais">‹ Mais</button>` : ''; }
 
 // ---------- FRASE DO DIA ----------

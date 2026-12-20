@@ -241,6 +241,7 @@ async function renderSemanal() {
   ${extras.length ? `<h3>O que mais entrou fora do plano</h3><ul>${extras.map(([n, v]) => `<li>${esc(n)} (${v}x)</li>`).join('')}</ul>` : ''}
   ${refs[0] && refs[0][1] < 70 ? `<div class="alert">Foco da próxima semana: ${refs[0][0].toLowerCase()}. Se ela não cabe na sua rotina, ajuste o plano em vez de pular.</div>` : ''}</div>`;
   h += `<div class="card"><button class="s" id="sem_voltar">Voltar</button></div>`;
+  h += pilaresHTML(a);
   $('#app').innerHTML = h; window.scrollTo(0, 0);
   $('#sem_voltar').onclick = () => go(S.tab);
   saveConfig({ ultimo_rel_semana: inicioSemana() }).catch(() => {});
@@ -355,7 +356,7 @@ function go(t) {
   S.tab = t;
   const fixas = ['inicio', 'hoje', 'relatorio'];
   document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === t || (b.dataset.t === 'mais' && !fixas.includes(t))));
-  const fn = { ajuda: renderAjuda, inicio: renderInicio, hoje: renderHoje, plano: renderPlano, avaliacao: renderAvaliacao, exames: renderExames, emocional: renderEmocional, relatorio: renderRelatorio, admin: renderAdmin, receitas: renderReceitas, compras: renderCompras, nutrientes: renderNutrientes, medico: renderMedico, lembretes: renderLembretes, privacidade: renderPrivacidade, medidas: renderMedidas, mais: renderMais, treino: renderTreino, pesquisa: renderPesquisa }[t];
+  const fn = { ajuda: renderAjuda, inicio: renderInicio, hoje: renderHoje, plano: renderPlano, avaliacao: renderAvaliacao, exames: renderExames, emocional: renderEmocional, relatorio: renderRelatorio, admin: renderAdmin, receitas: renderReceitas, compras: renderCompras, nutrientes: renderNutrientes, medico: renderMedico, lembretes: renderLembretes, privacidade: renderPrivacidade, medidas: renderMedidas, mais: renderMais, treino: renderTreino, pesquisa: renderPesquisa, respirar: renderRespirar }[t];
   Promise.resolve(fn()).then(() => {
     if (S.tab !== t || !TELAS_MAIS.includes(t) || $('#voltarMais')) return;
     $('#app').insertAdjacentHTML('afterbegin', voltarMaisHTML(t));
@@ -470,7 +471,7 @@ async function renderHoje() {
     const its = (itens || []).filter((i) => i.meal === r.key);
     const extras = (logs || []).filter((l) => l.meal === r.key && l.tipo !== 'plano');
     if (!its.length && !extras.length) continue;
-    h += `<div class="card"><h2>${r.nome} <span class="mut">${esc(its[0]?.hora || r.hora)}</span></h2>`;
+    h += `<div class="card"><h2>${r.nome} <span class="mut">${esc(its[0]?.hora || r.hora)}</span></h2>` + (r.key === 'tarde' ? dicaFrutaHTML() : '');
     its.forEach((i) => {
       const l = logPorItem[i.id];
       const rk = i.receita ? receitaDoDia(i.receita, dia) : null, rc = rk ? RECEITAS[rk] : null;
@@ -623,10 +624,12 @@ async function renderPlano() {
     }
     h += '</details>';
   }
+  h += jejumHTML();
   h += `<div class="card row"><button class="s" data-go2="lembretes">🔔 Lembretes</button><button class="s" data-go2="privacidade">🔒 Privacidade e meus dados</button><button class="s" id="sair">Sair da conta</button></div>`;
   $('#app').innerHTML = h;
   const pm = $('#p_modelo'); if (pm) pm.onclick = carregarModelo;
   document.querySelectorAll('[data-go2]').forEach((b) => (b.onclick = () => go(b.dataset.go2)));
+  ligarJejum();
   $('#sair').onclick = () => sb.auth.signOut();
   document.querySelectorAll('.verrec').forEach((a) => (a.onclick = (e) => { e.preventDefault(); mostraReceita(a.dataset.rk); }));
   document.querySelectorAll('.sg').forEach((b) => (b.onclick = async () => { const { error } = await sb.from('plan_suggestions').update({ status: b.dataset.st }).eq('id', b.dataset.id); if (error) return err(error); renderPlano(); }));

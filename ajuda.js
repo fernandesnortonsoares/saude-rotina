@@ -1,8 +1,16 @@
 // Treinamento de uso do sistema. Atualize este arquivo sempre que o app mudar
 // e aumente a VERSAO para que todos vejam o aviso de novidades.
 window.AJUDA = {
-  VERSAO: '2.4 — 20/12/2026',
+  VERSAO: '2.5 — 20/12/2026',
   NOVIDADES: [
+    'Versão 2.5: desenhos animados em cada exercício do treino e um desenho grande junto com o cronômetro. Quem preferir pode deixar os desenhos parados.',
+    'Exercícios novos: postura na parede, andar para trás com apoio, alongamento cobra, alongamento da parte de trás das pernas e prancha com progressão. O treino considera idade, gestação e as limitações da avaliação.',
+    'Dia leve: caminhada e alongamentos para os dias depois de um treino forte.',
+    'Respiração guiada de 2 minutos (puxe em 4, solte em 6), em Mais → Corpo e saúde.',
+    'Lembrete para levantar da cadeira de hora em hora (opcional, em Lembretes).',
+    'O plano agora respeita o que cada pessoa não come ou não gosta (avaliação → Alimentação). Receitas novas: saladas com fruta, pastinhas, arroz com feijão, vitamina e iogurte com tâmara (estas duas não aparecem para quem tem diabetes).',
+    'Jejum intermitente opcional em Meu plano, com bloqueio automático para quem não deve fazer.',
+    'Relatório da semana com os 4 pilares: alimentação, treino, descanso e água, mostrando o mais fraco.',
     'Versão 2.4: Início novo, com letras maiores, anel de pontos do dia, cartão "Agora" com a próxima refeição (um toque em "Comi como planejado" ou "Falar") e 4 metas grandes: líquidos, treino, sono e dieta.',
     'Pontos, sequência e níveis: cada coisa cumprida dá pontos (meta de 60 por dia). Com 30 pontos o dia conta na sequência 🔥. A cada 7 dias seguidos você ganha 1 dia de folga 🛡️ (guarda até 2), que protege a sequência num dia ruim.',
     'Missões do dia (3 por dia, bônus de 15 pontos), missão do mês (20 dias com treino) e comemoração ao bater metas e subir de nível.',
@@ -100,6 +108,12 @@ window.AJUDA = {
       'Missões com o botão "Feito" você mesmo marca. As outras o app confere sozinho.',
       'Dupla de meta: no fim do Início, digite o e-mail de quem também usa o app e toque em Convidar. A pessoa aceita no Início dela.',
       'Líquidos: em Registrar, toque na bebida e no tamanho. Para corrigir, use "Desfazer o último".'
+    ]},
+    { t: '8c. Treino com desenhos, dia leve e respiração', p: [
+      'Cada exercício tem um desenho animado mostrando o movimento. Ao começar o treino guiado, o desenho grande acompanha a voz.',
+      'Treinou forte ontem? Toque em "Dia leve" para caminhada e alongamentos.',
+      'Para acalmar ou antes de dormir, use a Respiração guiada: acompanhe a bola crescendo (puxe) e diminuindo (solte devagar).',
+      'Na avaliação, marque o que você não come e escreva o que não gosta. O plano e a lista de compras tiram esses alimentos.'
     ]},
     { t: '8b. Nutrientes e medidas', p: [
       'A tela Nutrientes mostra o que você comeu no dia (ou o que o plano oferece) contra a sua meta de cada vitamina e mineral.',

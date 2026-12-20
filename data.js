@@ -167,8 +167,9 @@ APPDATA.QUESTIONARIO = [
   ]},
   { sec: 'Alimentação e bebidas', reav: true, q: [
     ['refeicoes', 'Quais refeições faz', 'm', ['Café da manhã', 'Lanche da manhã', 'Almoço', 'Lanche da tarde', 'Jantar', 'Lanche da noite', 'Ceia']],
-    ['nao_come', 'Não come', 'm', ['Arroz', 'Feijão', 'Pão', 'Massas', 'Carne vermelha', 'Porco', 'Peixe', 'Leite e derivados']],
-    ['nao_gosta', 'Alimentos que não gosta', 't'],
+    ['nao_come', 'Não come ou não pode comer', 'm', ['Arroz', 'Feijão', 'Pão', 'Massas', 'Aveia e integrais', 'Tapioca', 'Carne vermelha', 'Porco', 'Frango', 'Peixe', 'Ovo', 'Leite e derivados', 'Castanhas e amendoim', 'Café']],
+    ['dieta_tipo', 'Tipo de alimentação', 'm', ['Vegetariano', 'Vegano']],
+    ['nao_gosta', 'Alimentos que não gosta (separe por vírgula; o plano tira esses alimentos)', 't'],
     ['adora', 'Alimentos que adora', 't'],
     ['alergias', 'Alergias ou intolerâncias', 'm', ['Lactose', 'Glúten', 'Frutos do mar', 'Amendoim', 'Ovo', 'Outra']],
     ['dieta_escolha', 'Dieta por escolha ou religião', 't'],

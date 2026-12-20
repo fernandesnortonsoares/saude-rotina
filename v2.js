@@ -262,9 +262,9 @@ async function renderLembretes() {
   const suporta = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   const reg = suporta ? await navigator.serviceWorker.register('sw.js') : null;
   const sub = reg ? await reg.pushManager.getSubscription() : null;
-  let prefs = { refeicoes: true, agua: true, parado: true, semanal: true };
+  let prefs = { refeicoes: true, agua: true, parado: true, semanal: true, levantar: false };
   if (sub) { const { data } = await sb.from('push_subscriptions').select('prefs').eq('endpoint', sub.endpoint).maybeSingle(); if (data) prefs = data.prefs; }
-  const P = [['refeicoes', 'Hora de cada refeição (06:30, 12:30, 15:30, 19:00, 21:00)'], ['agua', 'Água (10h, 14h e 17h)'], ['parado', 'Aviso quando ficar 3 dias sem registrar (9h)'], ['semanal', 'Relatório da semana pronto (segunda, 8h)']];
+  const P = [['refeicoes', 'Hora de cada refeição (06:30, 12:30, 15:30, 19:00, 21:00)'], ['agua', 'Água a cada 1h30 (06:00 às 19:30), só se estiver atrasado'], ['levantar', 'Levantar da cadeira de hora em hora (9h às 17h, dias úteis)'], ['parado', 'Aviso quando ficar 3 dias sem registrar (9h)'], ['semanal', 'Relatório da semana pronto (segunda, 8h)']];
   let h = `<div class="card"><h2>🔔 Lembretes no celular</h2>`;
   if (!suporta) h += `<div class="alert">Este navegador não aceita notificações. No iPhone, primeiro instale o app: Safari → Compartilhar → Adicionar à Tela de Início, e abra pelo ícone.</div>`;
   else h += `<p>Situação: <b>${sub ? 'ativados neste aparelho' : 'desligados neste aparelho'}</b></p>
