@@ -175,3 +175,22 @@ window.metasNutrientes = (a = {}, exames = []) => {
 };
 // Parte da meta diária esperada em cada refeição
 window.DIVISAO = { cafe: 0.25, almoco: 0.35, tarde: 0.1, noite: 0.2, ceia: 0.1 };
+
+// ---------- Ajuste de energia (versão 2.1) ----------
+// O plano ficava em 1.300–1.600 kcal, abaixo da necessidade de quem quer preservar músculo.
+// Aumenta raiz, ceia e proteína, põe azeite na salada e na verdura e uma segunda fruta à tarde.
+// O fígado fica menor para não passar do limite de vitamina A e cobre.
+(function ajustarEnergia() {
+  const RC = window.RECEITAS, G = window.GRUPOS;
+  Object.values(RC).forEach((r) => { r.ing = r.ing.map((x) => [...x]); r.modo = [...r.modo]; }); // separa listas compartilhadas
+  const escala = (rk, f) => { const r = RC[rk]; r.ing = r.ing.map(([a, g]) => [a, Math.round(g * f)]); if (r.peso) r.peso = Math.round(r.peso * f / 5) * 5; };
+  const soma = (rk, a, g, dica) => { const r = RC[rk]; const i = r.ing.find((x) => x[0] === a); if (i) i[1] += g; else r.ing.push([a, g]); if (r.peso) r.peso += g; if (dica) r.modo.push(dica); };
+  G.raiz.v.forEach((rk) => escala(rk, 1.6));
+  G.ceia.v.forEach((rk) => escala(rk, 1.4));
+  G.sopa.v.forEach((rk) => escala(rk, 1.4));
+  G.proteina.v.forEach((rk) => escala(rk, 1.2));
+  G.salada.v.forEach((rk) => soma(rk, 'azeite', 10, 'Regue com 1 colher de sopa de azeite.'));
+  G.verdura.v.forEach((rk) => soma(rk, 'azeite', 8, 'Finalize com 1 colher de chá de azeite.'));
+  [...new Set(G.fruta_tarde.v)].forEach((rk) => soma(rk, 'banana', 90, 'Coma também 1 banana pequena junto com a proteína do lanche.'));
+  const fg = RC.pr_figado; fg.ing = fg.ing.map(([a, g]) => [a, a === 'figado' ? 100 : g]); fg.peso -= 20;
+})();

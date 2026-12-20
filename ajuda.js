@@ -1,8 +1,9 @@
 // Treinamento de uso do sistema. Atualize este arquivo sempre que o app mudar
 // e aumente a VERSAO para que todos vejam o aviso de novidades.
 window.AJUDA = {
-  VERSAO: '2.0 — 20/12/2026',
+  VERSAO: '2.1 — 20/12/2026',
   NOVIDADES: [
+    'Versão 2.1: porções do plano modelo maiores para dar energia suficiente e proteger os músculos (cerca de 2.000 kcal por dia, em média): mais raiz no almoço, azeite na salada e na verdura, banana junto da fruta da tarde, ceia e sopa maiores e um pouco mais de proteína. O fígado ficou em 100 g, uma vez por semana.',
     'Versão 2.0: o plano modelo agora tem receitas com ingredientes e modo de preparo, num rodízio de 4 semanas. As quantidades ficam iguais; só o prato muda.',
     'Botão "Comi como planejado" em cada refeição: preenche tudo de uma vez.',
     'Lista de compras semanal ou mensal, somada das receitas, por seção do mercado, com "já tenho", preços e envio pelo WhatsApp.',

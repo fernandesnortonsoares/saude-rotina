@@ -20,6 +20,11 @@ Paleta principal índigo e violeta com destaque coral (`--ac`, `--ac2`), fonte N
 | `ajuda.js` | Treinamento de uso do sistema e novidades da versão |
 | `manifest.json`, `icon.svg` | Instalação no celular |
 
+## Versão 2.1 (20/12/2026)
+
+- `receitas.js` → função `ajustarEnergia()`: raiz ×1,6, ceia e sopa ×1,4, proteína ×1,2, azeite na salada (10 g) e na verdura (8 g), banana (90 g) na fruta da tarde, fígado 100 g. Média de cerca de 2.000 kcal por dia (sem contar a noite livre de segunda). No dia do fígado a vitamina A passa do limite diário; como é uma vez por semana, o painel mostra só o aviso.
+- Planos já carregados se atualizam sozinhos, porque as quantidades vêm das receitas.
+
 ## Versão 2.0 (20/12/2026)
 
 - `alimentos.js`: 60 alimentos com 25 nutrientes por 100 g (TACO/NEPA-UNICAMP; vitaminas D, E, K, B12, folato e selênio aproximados do USDA).
