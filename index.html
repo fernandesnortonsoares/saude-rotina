@@ -74,6 +74,35 @@ nav button.on::before{content:"";position:absolute;top:0;left:18%;right:18%;heig
 .grade button:nth-child(6n+4) .ico:not(.laranja){background:linear-gradient(145deg,#f290b0,#d95d86)}
 .voltar-mais{background:none;border:0;color:var(--ac);font-weight:800;font-size:16px;padding:4px 4px 10px;font-family:inherit}
 .frase p{font-size:18px;font-weight:700;margin:6px 0 10px}
+/* Início 2.4 */
+.ini-topo{display:flex;gap:16px;align-items:center;padding:6px 4px 14px}
+.anel{width:108px;flex:none}
+.ini-saud{font-size:24px;font-weight:800;line-height:1.15}
+.ini-seq{font-size:16px;margin-top:6px}
+.agora{background:linear-gradient(135deg,#5b4bdb,#7a5cf0);color:#fff;border-radius:22px;padding:18px;margin-bottom:12px;box-shadow:0 10px 24px rgba(91,75,219,.28)}
+.agora-r{font-size:13px;opacity:.85;text-transform:uppercase;letter-spacing:.06em}
+.agora-t{font-size:22px;font-weight:800;margin-top:2px}
+.agora-p{font-size:15px;opacity:.95;margin-top:4px}
+.agora .agora-b{background:#fff!important;color:#3c2fb5!important;border:0!important;font-weight:800;font-size:16px;padding:13px}
+.agora .agora-s{background:rgba(255,255,255,.18)!important;color:#fff!important;border:1px solid rgba(255,255,255,.4)!important;font-size:16px}
+.metas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.meta-t{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;cursor:default}
+.meta-t.ok{border-color:#1d9e75;background:#effaf5}
+.meta-v{font-size:24px;font-weight:800;margin:2px 0}
+.missao{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd);font-size:16px}
+.missao:last-child{border:0}.missao.ok{color:#0f6e56}
+.frase2{border-left:4px solid var(--co);padding:6px 14px;margin:4px 4px 14px}
+.frase2 p{font-size:18px;font-weight:700;margin:4px 0 8px}
+.barra-liq{display:flex;overflow:hidden}.barra-liq i{display:block;height:100%}
+.beb-grade{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.beb-grade .beb{text-align:left;font-size:15px;padding:11px}
+.festa{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(20,18,40,.35);overflow:hidden}
+.festa-caixa{background:var(--card);border-radius:24px;padding:24px 28px;text-align:center;font-size:20px;box-shadow:0 20px 40px rgba(0,0,0,.25);animation:pulo .5s ease-out}
+.festa i{position:absolute;top:-12px;width:10px;height:16px;border-radius:3px;animation:cai 2.6s linear forwards}
+@keyframes cai{to{transform:translateY(110vh) rotate(540deg)}}
+@keyframes pulo{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.festa i,.festa-caixa{animation:none}}
+body{font-size:16px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
@@ -95,6 +124,7 @@ nav button.on::before{content:"";position:absolute;top:0;left:18%;right:18%;heig
 <script src="receitas.js"></script>
 <script src="v2.js"></script>
 <script src="v3.js"></script>
+<script src="v4.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

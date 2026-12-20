@@ -1,8 +1,14 @@
 // Treinamento de uso do sistema. Atualize este arquivo sempre que o app mudar
 // e aumente a VERSAO para que todos vejam o aviso de novidades.
 window.AJUDA = {
-  VERSAO: '2.3 — 20/12/2026',
+  VERSAO: '2.4 — 20/12/2026',
   NOVIDADES: [
+    'Versão 2.4: Início novo, com letras maiores, anel de pontos do dia, cartão "Agora" com a próxima refeição (um toque em "Comi como planejado" ou "Falar") e 4 metas grandes: líquidos, treino, sono e dieta.',
+    'Pontos, sequência e níveis: cada coisa cumprida dá pontos (meta de 60 por dia). Com 30 pontos o dia conta na sequência 🔥. A cada 7 dias seguidos você ganha 1 dia de folga 🛡️ (guarda até 2), que protege a sequência num dia ruim.',
+    'Missões do dia (3 por dia, bônus de 15 pontos), missão do mês (20 dias com treino) e comemoração ao bater metas e subir de nível.',
+    'Dupla de meta: convide alguém pelo e-mail e vejam a sequência um do outro.',
+    'Controle de líquidos: água, suco, chá, leite, H2OH, sopa e outros, com tamanho do copo. Tudo soma na meta de 2,5 L, com avisos sobre suco, refrigerante e álcool.',
+    'Avisos de água a cada 1h30 (06:00 às 19:30) com a quantidade. Só chegam se você estiver atrasado, e têm o botão "Bebi 1 copo". Às 20:00, aviso se a sequência estiver em risco.',
     'Versão 2.3: barra de baixo nova, presa na borda, com ícones. A tela Mais agora é uma tela inteira com grupos que abrem e fecham (Alimentação, Corpo e saúde, Emocional e avaliação, Cadastro e ajuda). Nas telas do Mais, o botão "‹ Mais" volta para ela.',
     'Frase do dia no Início, uma por dia, para compartilhar no WhatsApp.',
     'Treino pelo tempo: escolha 5, 10, 15, 20 ou 30 minutos e o app monta o treino, tirando exercícios que forçam o que você marcou na avaliação. A voz guia cada exercício.',
@@ -87,6 +93,13 @@ window.AJUDA = {
       'O app mostra o que entendeu. Toque em "Está certo, gravar" ou em "Falar de novo". A voz funciona no Chrome e precisa da permissão do microfone.',
       'Em Mais → Corpo e saúde → Treino pelo tempo, escolha os minutos que tem. Toque em Começar e a voz avisa cada exercício e quando trocar. No fim, toque em "Fiz o treino hoje".',
       'A frase do dia aparece no Início e muda todos os dias.'
+    ]},
+    { t: '8a. Pontos, sequência e missões', p: [
+      'No Início, o anel mostra os pontos de hoje. Refeição como planejado vale 10; meta de líquidos 15; treino 20; deitar até as 22h 10; registro emocional 10; as 3 missões do dia dão bônus de 15.',
+      'Com 30 pontos o dia entra na sequência 🔥. Se um dia ficar sem pontos, um dia de folga 🛡️ é usado sozinho, se você tiver.',
+      'Missões com o botão "Feito" você mesmo marca. As outras o app confere sozinho.',
+      'Dupla de meta: no fim do Início, digite o e-mail de quem também usa o app e toque em Convidar. A pessoa aceita no Início dela.',
+      'Líquidos: em Registrar, toque na bebida e no tamanho. Para corrigir, use "Desfazer o último".'
     ]},
     { t: '8b. Nutrientes e medidas', p: [
       'A tela Nutrientes mostra o que você comeu no dia (ou o que o plano oferece) contra a sua meta de cada vitamina e mineral.',

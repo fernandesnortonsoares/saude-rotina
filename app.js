@@ -44,6 +44,7 @@ async function boot() {
   $('#btnAval').onclick = renderPesquisa;
   if (S.expirado) { $('#nav').style.display = 'none'; return renderExpirado(); }
   if ((S.profile.config || {}).consent_v !== CONSENT_V) { $('#nav').style.display = 'none'; return renderConsentimento(); }
+  await tratarAtalhoBeber();
   const { data: a } = await sb.from('assessments').select('*').order('created_at', { ascending: false }).limit(1);
   S.assess = a && a[0] ? a[0] : null;
   go(S.tab);
@@ -87,6 +88,9 @@ async function lembretesHTML() {
 
 // ---------- INÍCIO (DASHBOARD) ----------
 async function renderInicio() {
+  return renderInicioV4();
+}
+async function renderInicioAntigo() {
   $('#app').innerHTML = '<div class="card">Carregando…</div>';
   const hoje = hojeISO(), ini = addDias(hoje, -6);
   const [lemb, sem, { data: itens }, { data: logsHoje }, { data: dailyHoje }, { count: nSug }] = await Promise.all([
@@ -351,7 +355,7 @@ function go(t) {
   S.tab = t;
   const fixas = ['inicio', 'hoje', 'relatorio'];
   document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === t || (b.dataset.t === 'mais' && !fixas.includes(t))));
-  const fn = { ajuda: renderAjuda, inicio: renderInicio, hoje: renderHoje, plano: renderPlano, avaliacao: renderAvaliacao, exames: renderExames, emocional: renderEmocional, relatorio: renderRelatorio, admin: renderAdmin, receitas: renderReceitas, compras: renderCompras, nutrientes: renderNutrientes, medico: renderMedico, lembretes: renderLembretes, privacidade: renderPrivacidade, medidas: renderMedidas, mais: renderMais, treino: renderTreino }[t];
+  const fn = { ajuda: renderAjuda, inicio: renderInicio, hoje: renderHoje, plano: renderPlano, avaliacao: renderAvaliacao, exames: renderExames, emocional: renderEmocional, relatorio: renderRelatorio, admin: renderAdmin, receitas: renderReceitas, compras: renderCompras, nutrientes: renderNutrientes, medico: renderMedico, lembretes: renderLembretes, privacidade: renderPrivacidade, medidas: renderMedidas, mais: renderMais, treino: renderTreino, pesquisa: renderPesquisa }[t];
   Promise.resolve(fn()).then(() => {
     if (S.tab !== t || !TELAS_MAIS.includes(t) || $('#voltarMais')) return;
     $('#app').insertAdjacentHTML('afterbegin', voltarMaisHTML(t));
@@ -491,10 +495,8 @@ async function renderHoje() {
   <div style="flex:1"><div class="mut">Glicemia</div><input type="number" id="m_gli" value="${esc(med.glicemia ?? '')}"></div></div>
   <div style="margin-top:8px"><button class="b" id="m_save">Salvar medidas</button></div></div>`;
 
-  // Água e sucos
-  h += `<div class="card"><h2>Água e sucos</h2><p class="mut">Meta: cerca de 2,5 litros de água (10 copos de 250 ml), concentrada até o fim da tarde.</p>
-  <div class="row" style="justify-content:space-around"><div class="cnt"><button class="s cnt-b" data-k="copos" data-d="-1">−</button><b id="c_copos">${agua.copos || 0}</b><button class="s cnt-b" data-k="copos" data-d="1">+</button> copos de água</div>
-  <div class="cnt"><button class="s cnt-b" data-k="sucos" data-d="-1">−</button><b id="c_sucos">${agua.sucos || 0}</b><button class="s cnt-b" data-k="sucos" data-d="1">+</button> sucos</div></div></div>`;
+  // Líquidos
+  h += await liquidosCardHTML(dia);
 
   // Treino
   const ex = treino.ex || {};
@@ -536,6 +538,7 @@ async function renderHoje() {
   const cb = $('#campBtn'); if (cb) cb.onclick = renderPesquisa;
   const sbn = $('#semBtn'); if (sbn) sbn.onclick = renderSemanal;
   ligarVoz(dia);
+  ligarLiquidos(dia);
   $('#m_save').onclick = () => setDaily(dia, 'medidas', { peso: num($('#m_peso').value), pas: num($('#m_pas').value), pad: num($('#m_pad').value), glicemia: num($('#m_gli').value) }).then(() => toast('Medidas salvas')).catch(err);
   document.querySelectorAll('.verrec').forEach((a) => (a.onclick = (e) => { e.preventDefault(); mostraReceita(a.dataset.rk); }));
   document.querySelectorAll('.comi').forEach((b) => (b.onclick = () => { document.querySelectorAll(`.ml[data-meal="${b.dataset.meal}"]`).forEach((i) => { if (i.dataset.plan) i.value = i.dataset.plan; }); $('#ml_save').click(); }));

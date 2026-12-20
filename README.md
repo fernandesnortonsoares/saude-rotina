@@ -20,6 +20,13 @@ Paleta principal índigo e violeta com destaque coral (`--ac`, `--ac2`), fonte N
 | `ajuda.js` | Treinamento de uso do sistema e novidades da versão |
 | `manifest.json`, `icon.svg` | Instalação no celular |
 
+## Versão 2.4 (20/12/2026)
+
+- `v4.js`: Início novo (`renderInicioV4`), líquidos (`daily_logs` categoria `liquidos` com `itens: [tipo, ml, hora]`, mantendo `agua.copos` em dia para os relatórios antigos; sopa da noite somada sozinha), pontos (`avaliarDia`), sequência com dias de folga (`calcularSequencia`, guardada em `profiles.config`: `folgas`, `folga_dias`, `folga_ganha_ate`, `resumo`), missões do dia (`MISSOES`, manuais em `daily_logs` `missoes`), missão do mês, níveis (`NIVEIS`), comemoração e dupla de meta.
+- Banco: tabela `duplas` (RLS com `is_active()`), funções `minhas_duplas()`, `aceitar_dupla()`, `sair_dupla()`; a dupla vê só o `config.resumo` da outra pessoa (sequência, pontos do dia, nível).
+- Edge Function `lembretes` v2: água a cada 1h30 das 06:00 às 19:30 com a quantidade, só para quem está atrasado, com o botão "Bebi 1 copo" (abre `?beber=250`); aviso às 20:00 quando a sequência está em risco.
+- Inspirado no Duolingo (sequência, proteção da sequência, pontos, missões, comemoração, amigos). Ligas semanais ficaram para o futuro.
+
 ## Versão 2.3 (20/12/2026)
 
 - `v3.js`: barra de baixo no padrão do Cupom, uai! (presa embaixo, ícones de traço, aba ativa com risco em cima), tela Mais em sanfona com quadros em 2 colunas e o último tocado em destaque, botão "‹ Mais" nas telas do Mais.

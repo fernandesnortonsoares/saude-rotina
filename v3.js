@@ -20,6 +20,7 @@ const IC = {
   avaliacao: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
   lembretes: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   privacidade: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  pesquisa: '<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
   ajuda: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
   admin: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>',
   mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/>'
@@ -51,13 +52,14 @@ async function renderMais() {
     lembretes: ['Lembretes', 'Avisos no celular'],
     privacidade: ['Privacidade', 'Seus dados e a conta'],
     ajuda: ['Como usar', 'Passo a passo do app'],
+    pesquisa: ['Avaliar o app', 'Sua opinião'],
     admin: ['Administração', 'Usuários e validade']
   };
   const G = [
     ['g-alim', 'Alimentação', 'Plano, receitas, compras…', 'receitas', 'laranja', ['plano', 'receitas', 'compras', 'nutrientes']],
     ['g-saude', 'Corpo e saúde', 'Treino, medidas, exames…', 'treino', '', ['treino', 'medidas', 'exames', 'medico']],
     ['g-mente', 'Emocional e avaliação', 'Lições e questionário', 'emocional', 'laranja', ['emocional', 'avaliacao']],
-    ['g-ajuda', 'Cadastro e ajuda', 'Lembretes, privacidade…', 'ajuda', '', ['lembretes', 'privacidade', 'ajuda', ...(S.profile.is_admin ? ['admin'] : [])]]
+    ['g-ajuda', 'Cadastro e ajuda', 'Lembretes, privacidade…', 'ajuda', '', ['lembretes', 'privacidade', 'ajuda', 'pesquisa', ...(S.profile.is_admin ? ['admin'] : [])]]
   ];
   const quadro = (id) => `<button data-ir="${id}" class="${id === ultimoMais ? 'ultimo-mais' : ''}">${icoQ(id)}<span>${esc(T[id][0])}</span><small>${esc(T[id][1])}</small></button>`;
   $('#app').innerHTML = `<div class="tit-mais"><h2>Mais</h2><span class="mut">Toque num grupo para ver as opções</span></div><div class="sanfona">${G.map(([gid, t, sub, ic, cor, ids]) => `<div class="sanf-grupo"><button class="sanf-cab" data-g="${gid}">${icoQ(ic, cor)}<span><b>${t}</b><small>${sub}</small></span><span class="seta">${gruposAbertos.has(gid) ? '▾' : '▸'}</span></button>${gruposAbertos.has(gid) ? `<div class="grade">${ids.map(quadro).join('')}</div>` : ''}</div>`).join('')}</div>`;
@@ -318,6 +320,8 @@ function mostrarConfirmacao(dia, fala) {
       if (r.copos != null) { const a = await getDaily(dia, 'agua'); await setDaily(dia, 'agua', { ...a, copos: r.copos }); }
       if (r.treino != null) { const tr = await getDaily(dia, 'treino'); await setDaily(dia, 'treino', { ...tr, voltas: r.treino ? Math.max(tr.voltas || 0, 1) : 0 }); }
       if (r.sono != null) { const so = await getDaily(dia, 'sono'); await setDaily(dia, 'sono', { ...so, qualidade: r.sono }); }
+      try { const mm = await getDaily(dia, 'missoes'); await setDaily(dia, 'missoes', { ...mm, voz: true }); } catch (_) {}
+      if (r.copos != null) { const lq = await getDaily(dia, 'liquidos'); if ((lq.itens || []).length) { const at = resumoLiquidos(lq).por.agua || 0; if (r.copos * 250 > at) await adicionarLiquido(dia, 'agua', r.copos * 250 - at); } }
       if (Object.keys(r.ref).length) $('#ml_save').click(); else { toast('Gravado'); renderHoje(); }
     } catch (e) { err(e); }
   };
