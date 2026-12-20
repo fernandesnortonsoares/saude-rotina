@@ -1,8 +1,17 @@
 // Treinamento de uso do sistema. Atualize este arquivo sempre que o app mudar
 // e aumente a VERSAO para que todos vejam o aviso de novidades.
 window.AJUDA = {
-  VERSAO: '1.2 — 23/11/2026',
+  VERSAO: '2.0 — 20/12/2026',
   NOVIDADES: [
+    'Versão 2.0: o plano modelo agora tem receitas com ingredientes e modo de preparo, num rodízio de 4 semanas. As quantidades ficam iguais; só o prato muda.',
+    'Botão "Comi como planejado" em cada refeição: preenche tudo de uma vez.',
+    'Lista de compras semanal ou mensal, somada das receitas, por seção do mercado, com "já tenho", preços e envio pelo WhatsApp.',
+    'Painel de nutrientes: vitaminas, minerais, proteína, fibras e calorias do dia e de cada refeição, com metas ajustadas aos seus dados e exames.',
+    'Medidas do dia (peso, pressão e glicemia) com gráficos.',
+    'Sequência de dias e conquistas no painel de início.',
+    'Relatório para levar ao médico, para imprimir ou salvar em PDF.',
+    'Lembretes no celular (notificações) para refeições, água e dias sem registro.',
+    'Privacidade: termo de consentimento, baixar todos os seus dados e apagar a conta.',
     'Visual novo e colorido: cada área do app tem sua própria cor, barra de navegação flutuante e painel com anel de progresso da dieta.',
     'No painel, as estrelas mostram quantas metas do dia você cumpriu: sono, água (10 copos), treino, humor e dieta completa.',
     'A pergunta sobre gravidez e amamentação aparece só para mulheres.',
@@ -60,11 +69,29 @@ window.AJUDA = {
       'Em Relatórios você vê 7 ou 30 dias, o impacto (por exemplo, o sono nos dias com e sem treino) e a tabela dia a dia.',
       'O Relatório da semana mostra o que você usou, o que não usou, o seu avanço e onde a dieta está falhando mais.'
     ]},
-    { t: '7. Avalie o app', p: [
+    { t: '7. Receitas e lista de compras', p: [
+      'Se o seu plano é antigo, vá em Meu plano, apague os itens e toque em "Carregar plano modelo com receitas".',
+      'Em Registrar, cada item mostra o prato do dia e o peso pronto. Toque em "ver receita" para ver ingredientes e preparo.',
+      'Comeu tudo como estava no plano? Toque em "Comi como planejado" na refeição. Se comeu menos ou mais, corrija o número.',
+      'A tela Receitas mostra os pratos de qualquer dia; use as setas para ver os próximos.',
+      'Em Lista de compras escolha semanal ou mensal e quantas pessoas comem em casa. Marque o que já tem e informe preços para ver o total. Frutas e verduras: compre toda semana.'
+    ]},
+    { t: '8. Nutrientes e medidas', p: [
+      'A tela Nutrientes mostra o que você comeu no dia (ou o que o plano oferece) contra a sua meta de cada vitamina e mineral.',
+      'Vermelho é faltando, amarelo quase lá, verde completo e o sinal de proibido é acima do limite. Toque numa refeição para ver só ela.',
+      'As metas mudam com idade, sexo, peso, condições da avaliação e exames. A dica de como completar é sempre com alimentos, nunca com suplementos.',
+      'Registre peso, pressão e glicemia no fim da tela Registrar. A tela Medidas mostra os gráficos de 30 ou 90 dias.'
+    ]},
+    { t: '9. Médico, lembretes e privacidade', p: [
+      'Relatório para o médico: abre um resumo dos últimos 30 dias e dos exames. Toque em imprimir; no celular escolha "Salvar como PDF".',
+      'Lembretes: toque em Ativar e permita as notificações. No iPhone, instale o app na Tela de Início antes.',
+      'Em Meu plano, "Privacidade e meus dados" permite baixar tudo o que você registrou e apagar a conta de vez.'
+    ]},
+    { t: '10. Avalie o app', p: [
       'Toque em Avaliar o app, no topo ou no painel, sempre que quiser dar sua opinião.',
       'De tempos em tempos a equipe dispara uma pesquisa e ela aparece como aviso no painel.'
     ]},
-    { t: '8. Instale no celular', p: [
+    { t: '11. Instale no celular', p: [
       'Android (Chrome): abra o app, toque nos três pontinhos e em Instalar app ou Adicionar à tela inicial.',
       'iPhone (Safari): toque em Compartilhar e em Adicionar à Tela de Início.'
     ]},

@@ -44,6 +44,7 @@ async function boot() {
   $('#btnAval').onclick = renderPesquisa;
   document.querySelector('#nav [data-t="admin"]').style.display = S.profile.is_admin ? '' : 'none';
   if (S.expirado) { $('#nav').style.display = 'none'; return renderExpirado(); }
+  if ((S.profile.config || {}).consent_v !== CONSENT_V) { $('#nav').style.display = 'none'; return renderConsentimento(); }
   const { data: a } = await sb.from('assessments').select('*').order('created_at', { ascending: false }).limit(1);
   S.assess = a && a[0] ? a[0] : null;
   go(S.tab);
@@ -91,13 +92,13 @@ async function renderInicio() {
   const hoje = hojeISO(), ini = addDias(hoje, -6);
   const [lemb, sem, { data: itens }, { data: logsHoje }, { data: dailyHoje }, { count: nSug }] = await Promise.all([
     lembretesHTML(), dadosPeriodo(ini, hoje),
-    sb.from('plan_items').select('id,qtd').eq('weekday', weekday(hoje)).eq('ativo', true),
+    sb.from('plan_items').select('id,qtd,receita').eq('weekday', weekday(hoje)).eq('ativo', true),
     sb.from('meal_logs').select('plan_item_id,qtd').eq('dia', hoje),
     sb.from('daily_logs').select('categoria,dados').eq('dia', hoje),
     sb.from('plan_suggestions').select('id', { count: 'exact', head: true }).eq('status', 'pendente')
   ]);
   const dh = (c) => (dailyHoje || []).find((x) => x.categoria === c)?.dados;
-  const plan = (itens || []).filter((i) => i.qtd);
+  const plan = (itens || []).filter((i) => planejado(i, hoje));
   const feitos = plan.filter((p) => (logsHoje || []).some((l) => l.plan_item_id === p.id)).length;
   const sono = dh('sono'), agua = dh('agua'), treino = dh('treino'), emoc = dh('emocional');
   const adSem = mediaArr(sem.ad);
@@ -110,7 +111,7 @@ async function renderInicio() {
   const ring = `<svg viewBox="0 0 120 120" style="width:104px;flex:none"><circle cx="60" cy="60" r="50" stroke="rgba(255,255,255,.25)" stroke-width="12" fill="none"/><circle cx="60" cy="60" r="50" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="${(pct / 100) * 314} 314" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">${pct}%</text><text x="60" y="78" text-anchor="middle" font-size="11" fill="#fff">da dieta</text></svg>`;
   let h = `<div class="card hero" style="display:flex;gap:14px;align-items:center"><div style="flex:1"><h2 style="font-size:22px;margin:0 0 4px">${saud}${nome ? ', ' + esc(nome) : ''}!</h2><p class="mut" style="margin:0 0 8px">${fmtDia(hoje)}</p><div style="font-size:14px">${'⭐'.repeat(pts)}${'☆'.repeat(5 - pts)} metas do dia</div><div style="font-size:13px;opacity:.9;margin-top:4px">Sono, água, treino, humor e dieta completa</div></div>${ring}</div>`;
   if ((S.profile.config || {}).ajuda_versao !== window.AJUDA.VERSAO) h += `<div class="alert">${(S.profile.config || {}).ajuda_versao ? 'O app foi atualizado. Veja as novidades e como usar.' : 'Primeira vez aqui? Veja o treinamento rápido de como usar o app.'} <button class="s" data-go="ajuda">Abrir treinamento</button></div>`;
-  h += validadeHTML() + lemb + alertasHTML();
+  h += validadeHTML() + lemb + alertasHTML() + (await conquistasHTML());
   h += `<div class="card"><h2>Hoje</h2><div class="grid2">
     <div class="met"><span class="mut">Sono registrado</span><b>${sono ? (sono.qualidade != null ? sono.qualidade + '/10' : 'sim') : '—'}</b></div>
     <div class="met"><span class="mut">Itens do plano</span><b>${feitos}/${plan.length}</b></div>
@@ -133,6 +134,12 @@ async function renderInicio() {
     ${tile('emocional', '🧠', 'Emocional', (S.profile.config || {}).emoc_inicio ? 'programa em andamento' : 'programa de 10 semanas')}
     ${tile('relatorio', '📊', 'Relatórios', '7 e 30 dias')}
     ${tile('pesquisa', '⭐', 'Avaliar o app', 'sua opinião')}
+    ${tile('receitas', '👩‍🍳', 'Receitas', 'o que cozinhar hoje')}
+    ${tile('compras', '🛒', 'Lista de compras', 'semanal ou mensal')}
+    ${tile('nutrientes', '🥗', 'Nutrientes', 'vitaminas e minerais do dia')}
+    ${tile('medidas', '📈', 'Medidas', 'peso, pressão e glicemia')}
+    ${tile('medico', '🩺', 'Relatório para o médico', 'imprimir ou salvar em PDF')}
+    ${tile('lembretes', '🔔', 'Lembretes', 'notificações no celular')}
     ${tile('ajuda', '🎓', 'Como usar', 'treinamento do app')}
     ${S.profile.is_admin ? tile('admin', '⚙️', 'Administração', 'usuários e pesquisas') : ''}
   </div>`;
@@ -178,13 +185,13 @@ async function dadosPeriodo(ini, fim) {
     if (d.categoria === 'rotina') { if (x.leitura != null) r.leitura.push(x.leitura); if (x.redes != null) r.redes.push(x.redes); }
   });
   for (let dia = ini; dia <= fim; dia = addDias(dia, 1)) {
-    const plan = (itens || []).filter((i) => i.weekday === weekday(dia) && i.qtd);
+    const plan = (itens || []).filter((i) => i.weekday === weekday(dia) && planejado(i, dia)).map((i) => ({ ...i, qtd: planejado(i, dia) }));
     const lg = (logs || []).filter((l) => l.dia === dia);
     if (!lg.length || !plan.length) continue;
     let s = 0;
     plan.forEach((p) => {
       const l = lg.find((x) => x.plan_item_id === p.id); const v = l && p.qtd ? Math.min(1, (l.qtd || 0) / p.qtd) : 0; s += v;
-      const a = (r.porItem[p.alimento] = r.porItem[p.alimento] || { s: 0, n: 0 }); a.s += v; a.n++;
+      const nmI = p.receita ? RECEITAS[receitaDoDia(p.receita, dia)].nome : p.alimento; const a = (r.porItem[nmI] = r.porItem[nmI] || { s: 0, n: 0 }); a.s += v; a.n++;
       const b = (r.porRef[p.meal] = r.porRef[p.meal] || { s: 0, n: 0 }); b.s += v; b.n++;
     });
     r.ad.push((s / plan.length) * 100);
@@ -343,7 +350,7 @@ document.querySelectorAll('#nav button').forEach((b) => (b.onclick = () => go(b.
 function go(t) {
   S.tab = t;
   document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
-  ({ ajuda: renderAjuda, inicio: renderInicio, hoje: renderHoje, plano: renderPlano, avaliacao: renderAvaliacao, exames: renderExames, emocional: renderEmocional, relatorio: renderRelatorio, admin: renderAdmin }[t])();
+  ({ ajuda: renderAjuda, inicio: renderInicio, hoje: renderHoje, plano: renderPlano, avaliacao: renderAvaliacao, exames: renderExames, emocional: renderEmocional, relatorio: renderRelatorio, admin: renderAdmin, receitas: renderReceitas, compras: renderCompras, nutrientes: renderNutrientes, medico: renderMedico, lembretes: renderLembretes, privacidade: renderPrivacidade, medidas: renderMedidas }[t])();
   window.scrollTo(0, 0);
 }
 
@@ -455,16 +462,27 @@ async function renderHoje() {
     h += `<div class="card"><h2>${r.nome} <span class="mut">${esc(its[0]?.hora || r.hora)}</span></h2>`;
     its.forEach((i) => {
       const l = logPorItem[i.id];
-      h += `<div class="it"><div>${esc(i.alimento)}<div class="plan">Planejado: ${i.qtd ?? '-'} ${esc(i.unidade || '')}</div></div>
-      <input type="number" step="any" inputmode="decimal" class="ml" data-id="${i.id}" data-meal="${r.key}" data-nome="${esc(i.alimento)}" data-un="${esc(i.unidade || '')}" placeholder="comi" value="${l ? l.qtd ?? '' : ''}">
-      <span class="mut">${esc(i.unidade || '')}</span></div>`;
+      const rk = i.receita ? receitaDoDia(i.receita, dia) : null, rc = rk ? RECEITAS[rk] : null;
+      const nome = rc ? rc.nome : i.alimento, plan = rc ? rc.peso : i.qtd, un = rc ? 'g' : i.unidade || '';
+      if (rc && !rc.peso) { h += `<div class="it"><div>${esc(nome)}<div class="plan">Sem registro de quantidade</div></div><span></span><span></span></div>`; return; }
+      h += `<div class="it"><div>${esc(nome)}<div class="plan">Planejado: ${plan ?? '-'} ${esc(un)}${rc ? ` · <a href="#" class="verrec" data-rk="${rk}">ver receita</a>` : ''}</div></div>
+      <input type="number" step="any" inputmode="decimal" class="ml" data-id="${i.id}" data-meal="${r.key}" data-nome="${esc(nome)}" data-un="${esc(un)}" data-plan="${plan ?? ''}" placeholder="comi" value="${l ? l.qtd ?? '' : ''}">
+      <span class="mut">${esc(un)}</span></div>`;
     });
     extras.forEach((l) => { h += `<div class="it"><div>${esc(l.alimento)}<div class="plan">${l.tipo === 'troca' ? 'Troca' : 'Fora do plano'}</div></div><div>${l.qtd ?? ''} ${esc(l.unidade || '')}</div><button class="s del" data-id="${l.id}" aria-label="Apagar">✕</button></div>`; });
-    h += `<div class="row" style="margin-top:8px"><button class="s addx" data-meal="${r.key}" data-tipo="troca">Troquei por outro</button><button class="s addx" data-meal="${r.key}" data-tipo="extra">Adicionar fora do plano</button></div></div>`;
+    h += `<div class="row" style="margin-top:8px"><button class="b comi" data-meal="${r.key}">✔ Comi como planejado</button><button class="s addx" data-meal="${r.key}" data-tipo="troca">Troquei por outro</button><button class="s addx" data-meal="${r.key}" data-tipo="extra">Adicionar fora do plano</button></div></div>`;
   }
   h += `<div class="card"><h2>Fora de qualquer refeição</h2><button class="s addx" data-meal="avulso" data-tipo="extra">Adicionar o que comi</button>
   ${(logs || []).filter((l) => l.meal === 'avulso').map((l) => `<div class="it"><div>${esc(l.alimento)}</div><div>${l.qtd ?? ''} ${esc(l.unidade || '')}</div><button class="s del" data-id="${l.id}">✕</button></div>`).join('')}</div>`;
   h += `<div class="card"><button class="b" id="ml_save" style="width:100%">Salvar refeições</button></div>`;
+
+  // Medidas
+  const med = await getDaily(dia, 'medidas');
+  h += `<div class="card"><h2>Medidas do dia (opcional)</h2><div class="row"><div style="flex:1"><div class="mut">Peso (kg)</div><input type="number" step="0.1" id="m_peso" value="${esc(med.peso ?? '')}"></div>
+  <div style="flex:1"><div class="mut">Pressão (máx.)</div><input type="number" id="m_pas" placeholder="ex.: 120" value="${esc(med.pas ?? '')}"></div>
+  <div style="flex:1"><div class="mut">Pressão (mín.)</div><input type="number" id="m_pad" placeholder="ex.: 80" value="${esc(med.pad ?? '')}"></div>
+  <div style="flex:1"><div class="mut">Glicemia</div><input type="number" id="m_gli" value="${esc(med.glicemia ?? '')}"></div></div>
+  <div style="margin-top:8px"><button class="b" id="m_save">Salvar medidas</button></div></div>`;
 
   // Água e sucos
   h += `<div class="card"><h2>Água e sucos</h2><p class="mut">Meta: cerca de 2,5 litros de água (10 copos de 250 ml), concentrada até o fim da tarde.</p>
@@ -510,7 +528,10 @@ async function renderHoje() {
 
   const cb = $('#campBtn'); if (cb) cb.onclick = renderPesquisa;
   const sbn = $('#semBtn'); if (sbn) sbn.onclick = renderSemanal;
-  $('#dprev').onclick =() => { S.dia = addDias(S.dia, -1); renderHoje(); };
+  $('#m_save').onclick = () => setDaily(dia, 'medidas', { peso: num($('#m_peso').value), pas: num($('#m_pas').value), pad: num($('#m_pad').value), glicemia: num($('#m_gli').value) }).then(() => toast('Medidas salvas')).catch(err);
+  document.querySelectorAll('.verrec').forEach((a) => (a.onclick = (e) => { e.preventDefault(); mostraReceita(a.dataset.rk); }));
+  document.querySelectorAll('.comi').forEach((b) => (b.onclick = () => { document.querySelectorAll(`.ml[data-meal="${b.dataset.meal}"]`).forEach((i) => { if (i.dataset.plan) i.value = i.dataset.plan; }); $('#ml_save').click(); }));
+  $('#dprev').onclick = () => { S.dia = addDias(S.dia, -1); renderHoje(); };
   $('#dnext').onclick = () => { S.dia = addDias(S.dia, 1); renderHoje(); };
   $('#s_save').onclick = () => setDaily(dia, 'sono', { deitou: $('#s_deitou').value, dormiu: $('#s_dormiu').value, acordou: $('#s_acordou').value, vezes: num($('#s_vezes').value), qualidade: num($('#s_qual').value), descansado: num($('#s_desc').value), motivos: [...document.querySelectorAll('.s_mot:checked')].map((x) => x.value), glicose: num($('#s_gli').value), obs: $('#s_obs').value }).then(() => toast('Sono salvo')).catch(err);
   $('#ml_save').onclick = async () => {
@@ -579,22 +600,24 @@ async function renderPlano() {
     h += '</div>';
   }
   h += `<div class="card"><h2>Seu plano semanal</h2>
-  ${!itens || !itens.length ? `<p>Seu plano está vazio.</p><button class="b" id="p_modelo">Carregar plano modelo (cardápio do Norton)</button>` : '<p class="mut">Toque em um dia para ver e editar.</p>'}</div>`;
+  ${!itens || !itens.length ? `<p>Seu plano está vazio.</p><button class="b" id="p_modelo">Carregar plano modelo com receitas e rodízio de 4 semanas</button>` : '<p class="mut">Toque em um dia para ver e editar.</p>'}</div>`;
   for (const wd of [1, 2, 3, 4, 5, 6, 0]) {
     const its = (itens || []).filter((i) => i.weekday === wd);
     h += `<details class="card"><summary><b>${D.DIAS[wd]}</b> <span class="mut">(${its.length} itens)</span></summary>`;
     for (const r of D.REFEICOES) {
       const ri = its.filter((i) => i.meal === r.key);
       h += `<h3>${r.nome}</h3>`;
-      ri.forEach((i) => { h += `<div class="it"><div>${esc(i.alimento)}</div><div>${i.qtd ?? ''} ${esc(i.unidade || '')}</div><button class="s pdel" data-id="${i.id}">✕</button></div>`; });
+      ri.forEach((i) => { const rk = i.receita ? receitaDoDia(i.receita, proximoDia(wd)) : null; h += `<div class="it"><div>${esc(i.alimento)}${rk ? `<div class="plan">Esta semana: ${esc(RECEITAS[rk].nome)} · <a href="#" class="verrec" data-rk="${rk}">receita</a></div>` : ''}</div><div>${rk ? RECEITAS[rk].peso + ' g' : (i.qtd ?? '') + ' ' + esc(i.unidade || '')}</div><button class="s pdel" data-id="${i.id}">✕</button></div>`; });
       h += `<div class="row"><input class="pn" data-wd="${wd}" data-meal="${r.key}" placeholder="Novo alimento" style="flex:2"><input class="pq" type="number" step="any" placeholder="Qtd" style="flex:1"><select class="pu" style="flex:1"><option>g</option><option>ml</option><option>un</option><option>fatia</option><option>col.</option></select><button class="s padd">+</button></div>`;
     }
     h += '</details>';
   }
-  h += `<div class="card"><button class="s" id="sair">Sair da conta</button></div>`;
+  h += `<div class="card row"><button class="s" data-go2="lembretes">🔔 Lembretes</button><button class="s" data-go2="privacidade">🔒 Privacidade e meus dados</button><button class="s" id="sair">Sair da conta</button></div>`;
   $('#app').innerHTML = h;
   const pm = $('#p_modelo'); if (pm) pm.onclick = carregarModelo;
+  document.querySelectorAll('[data-go2]').forEach((b) => (b.onclick = () => go(b.dataset.go2)));
   $('#sair').onclick = () => sb.auth.signOut();
+  document.querySelectorAll('.verrec').forEach((a) => (a.onclick = (e) => { e.preventDefault(); mostraReceita(a.dataset.rk); }));
   document.querySelectorAll('.sg').forEach((b) => (b.onclick = async () => { const { error } = await sb.from('plan_suggestions').update({ status: b.dataset.st }).eq('id', b.dataset.id); if (error) return err(error); renderPlano(); }));
   document.querySelectorAll('.pdel').forEach((b) => (b.onclick = async () => { const { error } = await sb.from('plan_items').delete().eq('id', b.dataset.id); if (error) return err(error); renderPlano(); }));
   document.querySelectorAll('.padd').forEach((b) => (b.onclick = async () => {
@@ -609,10 +632,10 @@ async function renderPlano() {
 
 async function carregarModelo() {
   const rows = [];
-  for (const wd of Object.keys(D.PLANO_MODELO)) {
-    const dia = D.PLANO_MODELO[wd];
+  for (const wd of Object.keys(PLANO_GRUPOS)) {
+    const dia = PLANO_GRUPOS[wd];
     for (const r of D.REFEICOES) {
-      (dia[r.key] || []).forEach(([alimento, qtd, unidade], k) => rows.push({ user_id: S.user.id, weekday: Number(wd), meal: r.key, hora: r.hora, alimento, qtd, unidade, ordem: k }));
+      (dia[r.key] || []).forEach((g, k) => rows.push({ user_id: S.user.id, weekday: Number(wd), meal: r.key, hora: r.hora, alimento: GRUPOS[g].nome, receita: g, qtd: null, unidade: 'g', ordem: k }));
     }
   }
   const { error } = await sb.from('plan_items').insert(rows);
@@ -749,7 +772,7 @@ async function renderRelatorio(dias = 7) {
   let somaAd = 0, nAd = 0;
   for (let k = 0; k < dias; k++) {
     const dia = addDias(ini, k), wd = weekday(dia);
-    const plan = (itens || []).filter((i) => i.weekday === wd && i.qtd);
+    const plan = (itens || []).filter((i) => i.weekday === wd && planejado(i, dia)).map((i) => ({ ...i, qtd: planejado(i, dia) }));
     const lg = (logs || []).filter((l) => l.dia === dia);
     const dl = (c) => (daily || []).find((x) => x.dia === dia && x.categoria === c)?.dados || {};
     let ad = null;

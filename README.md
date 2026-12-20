@@ -20,6 +20,18 @@ Paleta principal índigo e violeta com destaque coral (`--ac`, `--ac2`), fonte N
 | `ajuda.js` | Treinamento de uso do sistema e novidades da versão |
 | `manifest.json`, `icon.svg` | Instalação no celular |
 
+## Versão 2.0 (20/12/2026)
+
+- `alimentos.js`: 60 alimentos com 25 nutrientes por 100 g (TACO/NEPA-UNICAMP; vitaminas D, E, K, B12, folato e selênio aproximados do USDA).
+- `receitas.js`: receitas, grupos de variação, plano modelo por grupos (`PLANO_GRUPOS`), rodízio `(dia da semana + semana ISO) % tamanho do grupo`, metas de nutrientes (DRI, Mifflin) e divisão por refeição.
+- `v2.js`: telas Receitas, Lista de compras, Nutrientes, Medidas, Conquistas, Relatório para o médico, Lembretes e Privacidade/consentimento (LGPD). Carregado antes do `app.js`.
+- `sw.js`: service worker das notificações.
+- `plan_items.receita` guarda o grupo; quando preenchido, a quantidade planejada é o peso da receita do dia.
+- Medidas ficam em `daily_logs` com categoria `medidas` (peso, pas, pad, glicemia).
+- Notificações: tabela `push_subscriptions` (RLS do dono), Edge Function `lembretes` (Web Push com chaves VAPID guardadas em `privado.config`) chamada pelo pg_cron a cada 30 minutos.
+- LGPD: consentimento em `profiles.config.consent_v`; exportação em JSON; `excluir_minha_conta()` apaga a conta e tudo em cascata.
+- Pendente: lembretes por e-mail (precisa de conta num serviço de envio, como Resend).
+
 ## Telas
 
 | Tela | Função |
