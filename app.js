@@ -42,7 +42,11 @@ async function boot() {
   S.expirado = !S.profile.is_admin && S.profile.valid_until && new Date(S.profile.valid_until) < new Date();
   $('#hdr').innerHTML = `${esc(S.profile.nome || S.user.email)} <button class="s" id="btnAval" style="margin-left:8px;padding:4px 10px">Avaliar o app</button>`;
   $('#btnAval').onclick = renderPesquisa;
+  if (!S.profile.is_admin && S.profile.status === 'pendente') { $('#nav').style.display = 'none'; return renderAguardando(); }
+  if (!S.profile.is_admin && (S.profile.status === 'bloqueado' || S.profile.status === 'recusado')) { $('#nav').style.display = 'none'; return renderBloqueado(); }
+  if (!S.profile.is_admin && !S.profile.valid_until) S.expirado = true;
   if (S.expirado) { $('#nav').style.display = 'none'; return renderExpirado(); }
+  if (typeof travarSeTiverSenha === 'function') travarSeTiverSenha();
   if ((S.profile.config || {}).consent_v !== CONSENT_V) { $('#nav').style.display = 'none'; return renderConsentimento(); }
   await tratarAtalhoBeber();
   const { data: a } = await sb.from('assessments').select('*').order('created_at', { ascending: false }).limit(1);
@@ -51,7 +55,7 @@ async function boot() {
 }
 
 function renderExpirado() {
-  const ate = new Date(S.profile.valid_until).toLocaleDateString('pt-BR');
+  const ate = S.profile.valid_until ? new Date(S.profile.valid_until).toLocaleDateString('pt-BR') : '—';
   $('#app').innerHTML = `<div class="card"><h2>Seu período de uso terminou</h2>
   <p>O acesso ao app foi até <b>${ate}</b>. Para continuar, fale com o administrador do Saúde e Rotina.</p>
   <p class="mut">Seus registros continuam guardados e voltam a aparecer quando o acesso for renovado.</p>
@@ -297,18 +301,7 @@ async function renderAdmin() {
     sb.rpc('admin_usuarios'), sb.from('survey_campaigns').select('*').order('created_at', { ascending: false }), sb.from('survey_responses').select('*').order('created_at', { ascending: false })
   ]);
   if (error) return err(error);
-  let h = `<div class="card"><h2>Usuários</h2><div style="overflow-x:auto"><table><tr><th>Nome / e-mail</th><th>Válido até</th><th>Último registro</th><th>Dias usados</th><th>Nova data</th></tr>`;
-  (us || []).forEach((u) => {
-    const venc = new Date(u.valid_until) < new Date();
-    const semUso = u.ultimo_registro ? Math.floor((new Date(hojeISO()) - new Date(u.ultimo_registro)) / 86400000) : null;
-    h += `<tr><td>${esc(u.nome || '')}<div class="mut">${esc(u.email || '')}</div></td>
-    <td>${new Date(u.valid_until).toLocaleDateString('pt-BR')}${venc ? ' <b style="color:var(--dtx)">vencido</b>' : ''}</td>
-    <td>${u.ultimo_registro ? new Date(u.ultimo_registro + 'T12:00:00').toLocaleDateString('pt-BR') : '—'}${semUso != null && semUso >= 3 ? ` <span class="tag">${semUso} dias parado</span>` : ''}</td>
-    <td>${u.dias_com_registro}</td>
-    <td><input type="date" class="adm_d" data-id="${u.id}" style="width:150px"><button class="s adm_ok" data-id="${u.id}">Salvar</button>
-    <div class="row" style="margin-top:4px"><button class="s adm_mais" data-id="${u.id}" data-v="${u.valid_until}" data-n="30">+30 dias</button><button class="s adm_bloq" data-id="${u.id}">Bloquear hoje</button></div></td></tr>`;
-  });
-  h += `</table></div><p class="mut">Usuários parados há 3 dias ou mais veem o lembrete de disciplina ao abrir o app.</p></div>`;
+  let h = adminUsuariosHTML(us || []);
   h += `<div class="card"><h2>Pesquisas de satisfação</h2><div class="row"><input id="cp_tit" placeholder="Título da pesquisa (ex.: Avaliação de dezembro)" style="flex:2"><button class="b" id="cp_new">Disparar nova pesquisa</button></div>
   ${(camps || []).map((c) => `<div class="it" style="grid-template-columns:1fr auto"><div>${esc(c.titulo)} <span class="mut">${new Date(c.created_at).toLocaleDateString('pt-BR')} · ${(resps || []).filter((r) => r.campaign_id === c.id).length} respostas</span></div>
   <button class="s cp_tg" data-id="${c.id}" data-a="${c.ativa}">${c.ativa ? 'Encerrar' : 'Reativar'}</button></div>`).join('')}</div>`;
@@ -318,30 +311,35 @@ async function renderAdmin() {
   h += `<div class="card"><h2>Resultados (${(resps || []).length} respostas)</h2><table><tr><td>Facilidade (média)</td><td><b>${med('facilidade')}</b></td></tr><tr><td>Utilidade (média)</td><td><b>${med('utilidade')}</b></td></tr><tr><td>NPS (recomendação)</td><td><b>${npsScore}</b></td></tr></table>
   ${(resps || []).slice(0, 30).map((r) => `<details style="margin-top:6px"><summary>${new Date(r.created_at).toLocaleDateString('pt-BR')} · ${esc(r.respostas.usando || '')}</summary><div class="mut">${Object.entries(r.respostas).map(([k, v]) => `<div><b>${esc(k)}:</b> ${esc(Array.isArray(v) ? v.join(', ') : v)}</div>`).join('')}</div></details>`).join('')}</div>`;
   $('#app').innerHTML = h;
-  const setVal = async (id, iso) => { const { error } = await sb.rpc('admin_definir_validade', { p_user: id, p_ate: iso }); if (error) return err(error); toast('Validade atualizada'); renderAdmin(); };
-  document.querySelectorAll('.adm_ok').forEach((b) => (b.onclick = () => { const v = document.querySelector(`.adm_d[data-id="${b.dataset.id}"]`).value; if (!v) return toast('Escolha a data'); setVal(b.dataset.id, v); }));
-  document.querySelectorAll('.adm_mais').forEach((b) => (b.onclick = () => { const base = new Date(b.dataset.v) > new Date() ? hojeISO(new Date(b.dataset.v)) : hojeISO(); setVal(b.dataset.id, addDias(base, 30)); }));
-  document.querySelectorAll('.adm_bloq').forEach((b) => (b.onclick = () => setVal(b.dataset.id, addDias(hojeISO(), -1))));
+  ligarAdminUsuarios(us || []);
   $('#cp_new').onclick = async () => { const t = $('#cp_tit').value.trim(); if (!t) return toast('Informe o título'); await sb.from('survey_campaigns').update({ ativa: false }).eq('ativa', true); const { error } = await sb.from('survey_campaigns').insert({ titulo: t }); if (error) return err(error); toast('Pesquisa disparada para todos'); renderAdmin(); };
   document.querySelectorAll('.cp_tg').forEach((b) => (b.onclick = async () => { const { error } = await sb.from('survey_campaigns').update({ ativa: b.dataset.a !== 'true' }).eq('id', b.dataset.id); if (error) return err(error); renderAdmin(); }));
 }
 
 function renderLogin(modo = 'entrar') {
   $('#app').innerHTML = (typeof loginBannerHTML === 'function' ? loginBannerHTML() : '') + `<div class="card"><h2>${modo === 'entrar' ? 'Entrar' : 'Criar conta'}</h2>
-  ${modo === 'criar' ? '<div class="q"><div>Nome</div><input id="lnome"></div>' : ''}
+  ${modo === 'criar' ? '<div class="q"><div>Nome completo</div><input id="lnome" autocomplete="name"></div><div class="q"><div>CPF</div><input id="lcpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off"></div><div class="q"><div>Cidade</div><input id="lcid" placeholder="ex.: Betim - MG"></div><div class="q"><div>WhatsApp (com DDD)</div><input id="lwa" inputmode="tel" placeholder="(31) 99999-9999"></div>' : ''}
   <div class="q"><div>E-mail</div><input id="lemail" type="email" autocomplete="email"></div>
   <div class="q"><div>Senha (mínimo 6 caracteres)</div><input id="lsenha" type="password"></div>
   <div class="row"><button class="b" id="lgo">${modo === 'entrar' ? 'Entrar' : 'Criar conta'}</button>
   <button class="s" id="ltroca">${modo === 'entrar' ? 'Criar conta nova' : 'Já tenho conta'}</button></div>
   <p class="mut">Este app ajuda a medir e organizar alimentação, exercícios e rotina e nunca indica remédios ou suplementos.</p>${AVISO_HTML}</div>`;
   $('#ltroca').onclick = () => renderLogin(modo === 'entrar' ? 'criar' : 'entrar');
+  const lc = $('#lcpf'); if (lc) lc.oninput = () => { const d = lc.value.replace(/\D/g, '').slice(0, 11); lc.value = d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2'); };
   $('#lgo').onclick = async () => {
     const email = $('#lemail').value.trim(), password = $('#lsenha').value;
     if (!email || password.length < 6) return toast('Preencha e-mail e senha (6+ caracteres)');
     try {
       if (modo === 'entrar') { const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw error; }
       else {
-        const { data, error } = await sb.auth.signUp({ email, password, options: { data: { nome: $('#lnome').value.trim() } } });
+        const nome = $('#lnome').value.trim(), cpf = $('#lcpf').value.replace(/\D/g, ''), cidade = $('#lcid').value.trim(), whatsapp = $('#lwa').value.replace(/\D/g, '');
+        if (nome.split(' ').length < 2) return toast('Escreva o nome completo');
+        if (!cpfValido(cpf)) return toast('CPF inválido. Confira os números.');
+        if (!cidade) return toast('Informe a cidade');
+        if (whatsapp.length < 10) return toast('Informe o WhatsApp com DDD');
+        const { data: emUso } = await sb.rpc('cpf_em_uso', { p_cpf: cpf });
+        if (emUso) return toast('Este CPF já tem cadastro. Use "Já tenho conta".');
+        const { data, error } = await sb.auth.signUp({ email, password, options: { data: { nome, cpf, cidade, whatsapp } } });
         if (error) throw error;
         if (!data.session) toast('Conta criada. Confirme pelo link enviado ao seu e-mail e depois entre.');
       }

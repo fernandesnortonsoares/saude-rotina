@@ -145,3 +145,9 @@ Paleta principal índigo e violeta com destaque coral (`--ac`, `--ac2`), fonte N
 
 ## Versão 2.11 (21/12/2026)
 - Troca rápida no cartão Agora (`abrirTrocaRapida` em v8.js): item trocado grava `meal_logs` tipo `troca` com o `plan_item_id` e a quantidade planejada (conta como cumprido); sugestões por tipo filtradas por `restricoes()`.
+
+## Versão 2.12 (21/12/2026) — cadastro e controle de acesso
+- `profiles`: novas colunas `cpf` (único), `cidade`, `whatsapp`, `status` (pendente/ativo/bloqueado/recusado), `status_em`.
+- `is_active()` exige `status = 'ativo'` e `valid_until >= now()` (ou admin). Trigger `proteger_perfil` impede o usuário de mudar status, validade, CPF e admin.
+- RPCs: `admin_status(p_user, p_status, p_dias)` (aprovar com 30 dias, bloquear, desbloquear, recusar), `admin_definir_validade` (liberar até a data), `cpf_em_uso` (cadastro), `admin_usuarios` com CPF, cidade, WhatsApp, situação e dias na semana.
+- App: cadastro com CPF validado; telas "Cadastro recebido" e "Acesso bloqueado"; Administração com resumo, cadastros esperando aprovação, Liberar +15/30/60/90 ou data, WhatsApp e Bloquear; aviso no Mais; senha numérica local (como no Cupom, uai!).

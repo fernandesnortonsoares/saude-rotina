@@ -138,3 +138,143 @@ async function abrirTrocaRapida(dia, ref) {
   };
   desenhar();
 }
+
+// 2.12: cadastro com aprovação, bloqueio, liberação por prazo e senha do app (processo do Cupom, uai!)
+function cpfValido(c) {
+  if (!/^\d{11}$/.test(c) || /^(\d)\1{10}$/.test(c)) return false;
+  const dv = (n) => { let s = 0; for (let i = 0; i < n; i++) s += +c[i] * (n + 1 - i); const r = (s * 10) % 11; return r === 10 ? 0 : r; };
+  return dv(9) === +c[9] && dv(10) === +c[10];
+}
+function telaEspera(tit, txt) {
+  $('#app').innerHTML = (typeof loginBannerHTML === 'function' ? loginBannerHTML() : '') + `<div class="card"><h2>${tit}</h2><p>${txt}</p>
+  <div class="row"><button class="b" id="esAtu">Atualizar</button><button class="s" id="esSair">Sair</button></div></div>`;
+  $('#esAtu').onclick = () => location.reload();
+  $('#esSair').onclick = () => sb.auth.signOut();
+}
+function renderAguardando() { telaEspera('Cadastro recebido ✔', `Olá, ${esc((S.profile.nome || '').split(' ')[0])}! Seu cadastro está esperando a aprovação do administrador do Saúde e Rotina. Assim que for aprovado, é só tocar em <b>Atualizar</b>.`); }
+function renderBloqueado() { telaEspera('Acesso bloqueado', 'O seu acesso ao Saúde e Rotina está bloqueado. Para saber mais, fale com o administrador. Seus registros continuam guardados.'); }
+
+const ST_ADM = { pendente: ['🟠', 'nova, esperando'], ativo: ['🟢', 'ativa'], bloqueado: ['🔴', 'bloqueada'], recusado: ['⚫', 'recusada'] };
+const dBr = (d) => (d ? new Date(d).toLocaleDateString('pt-BR') : '—');
+function adminUsuariosHTML(us) {
+  const hoje = hojeISO(), n = (f) => us.filter(f).length;
+  const vencido = (u) => u.status === 'ativo' && (!u.valid_until || new Date(u.valid_until) < new Date());
+  const linha = (u) => {
+    const [cor, nome] = ST_ADM[u.status] || ['⚪', u.status];
+    const sem = u.ultimo_registro ? Math.floor((new Date(hoje) - new Date(u.ultimo_registro)) / 86400000) : null;
+    const uso = sem === null ? 'ainda não usou' : sem === 0 ? 'usou hoje' : `sem usar há ${sem} dia${sem > 1 ? 's' : ''}`;
+    const cpf = u.cpf ? u.cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : '';
+    const bt = u.status === 'pendente' ? `<button class="b adm_apr" data-id="${u.id}">Aprovar (30 dias)</button><button class="s adm_st" data-id="${u.id}" data-st="recusado">Recusar</button>`
+      : u.status === 'ativo' ? `<button class="s adm_lib" data-id="${u.id}">Liberar mais</button>${u.whatsapp ? `<button class="s adm_wa" data-id="${u.id}">WhatsApp</button>` : ''}<button class="s adm_st" data-id="${u.id}" data-st="bloqueado" style="color:var(--dtx);border-color:var(--dtx)">Bloquear</button>`
+      : `<button class="s adm_st" data-id="${u.id}" data-st="ativo">${u.status === 'recusado' ? 'Aprovar' : 'Desbloquear'}</button>`;
+    return `<div class="it" style="grid-template-columns:1fr;border-bottom:1px solid #eee;padding:8px 0"><div><b>${cor} ${esc(u.nome || u.email || 'Pessoa')}</b> <span class="mut">· ${nome}${vencido(u) ? ' · <b style="color:var(--dtx)">prazo vencido</b>' : ''}</span>
+      <div class="mut">${esc(u.email || '')}${cpf ? ' · CPF ' + cpf : ''}${u.cidade ? ' · ' + esc(u.cidade) : ''}${u.whatsapp ? ' · ' + esc(u.whatsapp) : ''}</div>
+      <div class="mut">${u.status === 'ativo' ? `Liberado até ${dBr(u.valid_until)} · ${uso} · ${u.dias_7}/7 dias na semana` : u.status === 'pendente' ? `Cadastrou em ${dBr(u.criado)}` : `Desde ${dBr(u.status_em)}`}</div>
+      <div class="row" style="margin-top:6px;flex-wrap:wrap;gap:6px">${bt}</div></div></div>`;
+  };
+  const pend = us.filter((u) => u.status === 'pendente');
+  return `<div class="card"><h2>Resumo</h2><div class="metas" style="grid-template-columns:1fr 1fr">
+    <div class="meta-t"><span class="mut">Cadastrados</span><b style="font-size:22px">${us.length}</b></div>
+    <div class="meta-t"><span class="mut">Usaram hoje</span><b style="font-size:22px">${n((u) => u.ultimo_registro === hoje)}</b></div>
+    <div class="meta-t" style="${pend.length ? 'background:#FDF0E6' : ''}"><span class="mut">Esperando aprovação</span><b style="font-size:22px">${pend.length}</b></div>
+    <div class="meta-t"><span class="mut">Bloqueados</span><b style="font-size:22px">${n((u) => u.status === 'bloqueado')}</b></div></div></div>
+    ${pend.length ? `<div class="card" style="border:2px solid var(--co)"><h2>🟠 Esperando aprovação (${pend.length})</h2>${pend.map(linha).join('')}</div>` : ''}
+    <div class="card"><h2>Pessoas</h2>${us.filter((u) => u.status !== 'pendente').map(linha).join('') || '<p class="mut">Ninguém ainda.</p>'}</div>`;
+}
+function ligarAdminUsuarios(us) {
+  const achar = (id) => us.find((u) => u.id === id);
+  const st = async (id, status, dias = null) => { const { error } = await sb.rpc('admin_status', { p_user: id, p_status: status, p_dias: dias }); if (error) return err(error); toast('Atualizado'); renderAdmin(); };
+  document.querySelectorAll('.adm_apr').forEach((b) => (b.onclick = () => st(b.dataset.id, 'ativo', 30)));
+  document.querySelectorAll('.adm_st').forEach((b) => (b.onclick = () => {
+    const u = achar(b.dataset.id), s2 = b.dataset.st;
+    if (s2 === 'bloqueado' && !confirm(`Bloquear ${u.nome || u.email}? A pessoa não consegue mais entrar até você desbloquear.`)) return;
+    if (s2 === 'recusado' && !confirm(`Recusar o cadastro de ${u.nome || u.email}?`)) return;
+    st(u.id, s2, s2 === 'ativo' && (!u.valid_until || new Date(u.valid_until) < new Date()) ? 30 : null);
+  }));
+  document.querySelectorAll('.adm_wa').forEach((b) => (b.onclick = () => {
+    const u = achar(b.dataset.id); let w = String(u.whatsapp).replace(/\D/g, ''); if (w.length <= 11) w = '55' + w;
+    const msg = `Olá, ${(u.nome || '').split(' ')[0]}! Tudo bem? Passando para lembrar do Saúde e Rotina: registrar o dia leva 1 minuto. Conte comigo!`;
+    window.open(`https://wa.me/${w}?text=${encodeURIComponent(msg)}`, '_blank');
+  }));
+  document.querySelectorAll('.adm_lib').forEach((b) => (b.onclick = () => {
+    const u = achar(b.dataset.id), base = u.valid_until && new Date(u.valid_until) > new Date() ? hojeISO(new Date(u.valid_until)) : hojeISO();
+    const it = b.closest('.it'); if (it.querySelector('.libBox')) return it.querySelector('.libBox').remove();
+    it.insertAdjacentHTML('beforeend', `<div class="libBox" style="background:#f6f8f7;border-radius:10px;padding:8px;margin-top:6px"><div class="mut">Hoje liberado até ${dBr(u.valid_until)}</div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${[15, 30, 60, 90].map((n) => `<button class="s libN" data-n="${n}">+${n} dias</button>`).join('')}</div>
+      <div class="row"><input type="date" class="libD" value="${addDias(base, 30)}" style="flex:1"><button class="b libOk">Liberar</button></div></div>`);
+    const lib = async (iso) => { const { error } = await sb.rpc('admin_definir_validade', { p_user: u.id, p_ate: iso }); if (error) return err(error); toast(`Liberado até ${new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR')}`); renderAdmin(); };
+    it.querySelectorAll('.libN').forEach((x) => (x.onclick = () => lib(addDias(base, +x.dataset.n))));
+    it.querySelector('.libOk').onclick = () => { const v = it.querySelector('.libD').value; if (!v) return toast('Escolha a data'); lib(v); };
+  }));
+}
+// sinal de cadastros novos no Mais
+const _renderMaisV8 = renderMais;
+renderMais = async function (...a) {
+  const r = await _renderMaisV8.apply(this, a);
+  if (S.profile?.is_admin) {
+    const { count } = await sb.from('profiles').select('id', { count: 'exact', head: true }).eq('status', 'pendente');
+    if (count) {
+      const alvo = [...document.querySelectorAll('#app [data-go], #app button, #app .it')].find((el) => /Administração/.test(el.textContent) && el.textContent.length < 80);
+      const aviso = `<div class="alert" style="cursor:pointer" id="admAviso">🟠 ${count} cadastro${count > 1 ? 's' : ''} novo${count > 1 ? 's' : ''} esperando aprovação. Toque para ver.</div>`;
+      $('#app').insertAdjacentHTML('afterbegin', aviso); $('#admAviso').onclick = () => go('admin');
+      if (alvo) alvo.insertAdjacentHTML('beforeend', ` <span style="background:var(--co);color:#fff;border-radius:10px;padding:1px 7px;font-size:12px">${count}</span>`);
+    }
+  }
+  return r;
+};
+
+// senha de 4 a 8 números para abrir o app neste aparelho
+const resumoSenha = (v) => { let h = 5381; for (const c of 'sr:' + v) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return String(h); };
+const senhaGuardada = (v) => { try { if (v === undefined) return localStorage.getItem('sr_senha'); if (v === null) localStorage.removeItem('sr_senha'); else localStorage.setItem('sr_senha', v); } catch (e) { return null; } };
+function tecladoSenha(box, { titulo, aoOk, aoDigitar }) {
+  let v = '';
+  box.innerHTML = `<div style="font-weight:700;margin-bottom:8px">${titulo}</div><div class="pin-bolas" style="display:flex;gap:10px;justify-content:center;margin-bottom:10px"></div><div class="pin-msg"></div>
+    <div style="display:grid;grid-template-columns:repeat(3,64px);gap:10px;justify-content:center">${['1', '2', '3', '4', '5', '6', '7', '8', '9', 'apaga', '0', 'ok'].map((k) => `<button class="s" data-pin="${k}" style="height:56px;font-size:20px;border-radius:50%">${k === 'apaga' ? '⌫' : k === 'ok' ? '✓' : k}</button>`).join('')}</div>`;
+  const bolas = box.querySelector('.pin-bolas'), msg = box.querySelector('.pin-msg');
+  const pintar = () => { bolas.innerHTML = Array.from({ length: Math.max(4, v.length) }, (_, i) => `<span style="width:14px;height:14px;border-radius:50%;border:2px solid #0E4F4A;background:${i < v.length ? '#0E4F4A' : 'transparent'}"></span>`).join(''); };
+  const api = { erro: (t) => { msg.innerHTML = `<div style="color:var(--dtx);margin-bottom:6px">${esc(t)}</div>`; v = ''; pintar(); } };
+  box.querySelectorAll('[data-pin]').forEach((b) => (b.onclick = () => {
+    const k = b.dataset.pin;
+    if (k === 'apaga') v = v.slice(0, -1);
+    else if (k === 'ok') { if (v.length < 4) return api.erro('A senha tem de 4 a 8 números.'); return aoOk(v, api); }
+    else if (v.length < 8) { v += k; msg.innerHTML = ''; }
+    pintar(); if (aoDigitar && v.length >= 4) aoDigitar(v, api);
+  }));
+  pintar(); return api;
+}
+function travarSeTiverSenha() {
+  const salva = senhaGuardada(); if (!salva || $('#trava')) return;
+  const t = document.createElement('div'); t.id = 'trava';
+  t.style.cssText = 'position:fixed;inset:0;background:#0E4F4A;display:flex;align-items:center;justify-content:center;z-index:9999';
+  t.innerHTML = `<div class="card" style="max-width:340px;width:90%;text-align:center"><img src="img/icon-192.png" style="width:64px;border-radius:14px;margin:0 auto 8px;display:block"><div id="travaPin"></div><div id="travaMsg"></div><button class="s" id="travaEsq" style="margin-top:10px">Esqueci a senha</button></div>`;
+  document.body.appendChild(t);
+  const abre = (v) => resumoSenha(v) === salva && t.remove();
+  tecladoSenha($('#travaPin'), { titulo: 'Digite sua senha', aoDigitar: abre, aoOk: (v, api) => { if (!abre(v)) api.erro('Senha errada. Tente de novo.'); } });
+  $('#travaEsq').onclick = () => {
+    $('#travaMsg').innerHTML = `<div class="q" style="margin-top:8px"><div class="mut">Para tirar a senha, digite o seu CPF</div><input id="travaCpf" inputmode="numeric" maxlength="14"></div><button class="b" id="travaCpfOk">Tirar a senha</button>`;
+    $('#travaCpfOk').onclick = () => {
+      const c = $('#travaCpf').value.replace(/\D/g, ''), meu = String(S.profile?.cpf || '');
+      if (meu && c === meu) { senhaGuardada(null); t.remove(); toast('Senha retirada. Crie outra em Privacidade.'); }
+      else if (!meu) { sb.auth.signOut(); senhaGuardada(null); t.remove(); }
+      else toast('CPF não confere');
+    };
+  };
+}
+const _renderPrivV8 = renderPrivacidade;
+renderPrivacidade = async function (...a) {
+  const r = await _renderPrivV8.apply(this, a);
+  const tem = !!senhaGuardada();
+  $('#app').insertAdjacentHTML('afterbegin', `<div class="card"><h2>🔒 Senha para abrir o app</h2><p class="mut">Senha de 4 a 8 números pedida sempre que o app abrir neste aparelho. Se esquecer, tira com o seu CPF.</p>
+    <div class="row"><button class="b" id="pinCriar">${tem ? 'Trocar a senha' : 'Criar senha'}</button>${tem ? '<button class="s" id="pinTirar">Tirar a senha</button>' : ''}</div><div id="pinBox" style="margin-top:10px"></div></div>`);
+  $('#pinCriar').onclick = () => {
+    let primeira = null;
+    const pedir = () => tecladoSenha($('#pinBox'), { titulo: primeira ? 'Digite de novo para confirmar' : 'Escolha a nova senha', aoOk: (v, api) => {
+      if (!primeira) { primeira = v; return pedir(); }
+      if (v !== primeira) { primeira = null; api.erro('As senhas não conferem.'); return setTimeout(pedir, 900); }
+      senhaGuardada(resumoSenha(v)); toast('Senha criada'); renderPrivacidade();
+    } });
+    pedir();
+  };
+  const tt = $('#pinTirar'); if (tt) tt.onclick = () => { senhaGuardada(null); toast('Senha retirada'); renderPrivacidade(); };
+  return r;
+};

@@ -1,8 +1,10 @@
 // Treinamento de uso do sistema. Atualize este arquivo sempre que o app mudar
 // e aumente a VERSAO para que todos vejam o aviso de novidades.
 window.AJUDA = {
-  VERSAO: '2.11 — 21/12/2026',
+  VERSAO: '2.12 — 21/12/2026',
   NOVIDADES: [
+    'Cadastro novo pede nome completo, CPF, cidade e WhatsApp. Quem se cadastra espera a aprovação do administrador para começar a usar.',
+    'Senha para abrir o app: em Privacidade, crie uma senha de 4 a 8 números. Se esquecer, tire a senha com o seu CPF.',
     'Troca rápida na tela inicial: toque em "Troquei alguma coisa", escolha o item, toque no que comeu no lugar e salve. O resto conta como comido, e a troca não conta como falta.',
     'Registrar agora abre um menu: Refeições, Líquidos, Sono, Treino, Medidas do corpo, Registro por voz e Rotina, cada um na sua própria tela.',
     'Os cards Líquidos, Sono e Dieta da tela inicial abrem direto a tela de cada um.',

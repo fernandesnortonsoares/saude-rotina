@@ -58,7 +58,7 @@ async function renderMais() {
     ajuda: ['Como usar', 'Passo a passo do app'],
     pesquisa: ['Avaliar o app', 'Sua opinião'],
     creditos: ['Sobre as fotos', 'Créditos dos fotógrafos'],
-    admin: ['Administração', 'Usuários e validade']
+    admin: ['Administração', 'Cadastros, aprovar, liberar e bloquear']
   };
   const G = [
     ['g-alim', 'Alimentação', 'Plano, receitas, compras…', 'receitas', 'laranja', ['plano', 'receitas', 'compras', 'nutrientes']],
