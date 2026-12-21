@@ -327,7 +327,7 @@ async function renderAdmin() {
 }
 
 function renderLogin(modo = 'entrar') {
-  $('#app').innerHTML = `<div class="card"><h2>${modo === 'entrar' ? 'Entrar' : 'Criar conta'}</h2>
+  $('#app').innerHTML = (typeof loginBannerHTML === 'function' ? loginBannerHTML() : '') + `<div class="card"><h2>${modo === 'entrar' ? 'Entrar' : 'Criar conta'}</h2>
   ${modo === 'criar' ? '<div class="q"><div>Nome</div><input id="lnome"></div>' : ''}
   <div class="q"><div>E-mail</div><input id="lemail" type="email" autocomplete="email"></div>
   <div class="q"><div>Senha (mínimo 6 caracteres)</div><input id="lsenha" type="password"></div>
@@ -356,7 +356,7 @@ function go(t) {
   S.tab = t;
   const fixas = ['inicio', 'hoje', 'relatorio'];
   document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === t || (b.dataset.t === 'mais' && !fixas.includes(t))));
-  const fn = { ajuda: renderAjuda, inicio: renderInicio, hoje: renderHoje, plano: renderPlano, avaliacao: renderAvaliacao, exames: renderExames, emocional: renderEmocionalV6, relatorio: renderRelatorio, admin: renderAdmin, receitas: renderReceitas, compras: renderCompras, nutrientes: renderNutrientes, medico: renderMedico, lembretes: renderLembretes, privacidade: renderPrivacidade, medidas: renderMedidas, mais: renderMais, treino: renderTreino, pesquisa: renderPesquisa, respirar: renderRespirar }[t];
+  const fn = { ajuda: renderAjuda, inicio: renderInicio, hoje: renderHoje, plano: renderPlano, avaliacao: renderAvaliacao, exames: renderExames, emocional: renderEmocionalV6, relatorio: renderRelatorio, admin: renderAdmin, receitas: renderReceitas, compras: renderCompras, nutrientes: renderNutrientes, medico: renderMedico, lembretes: renderLembretes, privacidade: renderPrivacidade, medidas: renderMedidas, mais: renderMais, treino: renderTreino, pesquisa: renderPesquisa, respirar: renderRespirar, creditos: renderCreditos }[t];
   Promise.resolve(fn()).then(() => {
     if (S.tab !== t || !TELAS_MAIS.includes(t) || $('#voltarMais')) return;
     $('#app').insertAdjacentHTML('afterbegin', voltarMaisHTML(t));

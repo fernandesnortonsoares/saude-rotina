@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#5b4bdb">
+<meta name="theme-color" content="#0E4F4A">
+<link rel="icon" type="image/png" sizes="64x64" href="img/icon-64.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="manifest" href="manifest.json">
 <title>Saúde e Rotina</title>
 <style>
@@ -103,11 +105,38 @@ nav button.on::before{content:"";position:absolute;top:0;left:18%;right:18%;heig
 @keyframes pulo{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.festa i,.festa-caixa{animation:none}}
 body{font-size:16px}
+/* ===== Repaginação 2.7: verde-petróleo, limpo e legível ===== */
+:root{--bg:#F4F6F5;--card:#FFFFFF;--tx:#141A18;--mut:#5F6964;--ac:#0E4F4A;--ac2:#E8833A;--acl:#E3F1EE;--bd:#E2E7E4;--co:#E8833A;--warn:#FFF4E8;--wtx:#8A4B12;--dan:#FDECEC;--dtx:#A8323A;--ok:#1B7F5F}
+@media (prefers-color-scheme:dark){:root{--bg:#0C1312;--card:#141E1C;--tx:#E8EFEC;--mut:#9AA8A3;--ac:#5CC8B0;--ac2:#F0A262;--acl:#173532;--bd:#22302D;--co:#F0A262;--warn:#33240F;--wtx:#F5C58E;--dan:#3A1A1D;--dtx:#F2A0A6;--ok:#5FD3A8}}
+body{font-family:Inter,"Segoe UI",Roboto,system-ui,-apple-system,sans-serif;font-size:17px;letter-spacing:-.005em}
+header{background:var(--ac)!important;box-shadow:none!important}
+header h1.marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px}header h1.marca img{width:32px;height:32px;border-radius:9px}
+.card{border-radius:16px;box-shadow:none;border:1px solid var(--bd)}
+.card h2{font-weight:700;letter-spacing:-.01em}.card h3{color:var(--ac)}
+button.b{background:var(--ac)!important;box-shadow:none!important;border-radius:12px;font-weight:600}
+button.s{border-radius:12px;border:1px solid var(--bd)}
+.tag{background:var(--acl);color:var(--ac);font-weight:600}
+.alert{border-left-color:var(--co)}
+.bar{height:8px}.bar i{background:var(--ac)}
+.hero{background:var(--ac)!important}
+.agora{background:var(--ac)!important;box-shadow:none!important;border-radius:18px}
+.agora .agora-b{color:var(--ac)!important}
+.meta-t{border-radius:16px}.meta-t.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--card))}
+.ico{background:var(--ac)!important;box-shadow:none!important}.ico.laranja{background:var(--co)!important}
+.ico img{width:46px;height:46px;border-radius:14px;object-fit:cover}
+.grade button:nth-child(n) .ico:not(.laranja){background:var(--ac)!important}
+nav button.on{color:var(--ac)!important;background:var(--acl)!important}nav button.on::before{background:var(--ac)!important}
+.banner{position:relative;border-radius:18px;overflow:hidden;margin:0 0 14px;background:var(--acl)}
+.banner>img{width:100%;height:100%;object-fit:cover;display:block}
+.banner-tx{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(4,30,28,.78));color:#fff}
+.banner-t{font-size:24px;font-weight:700;line-height:1.15}.banner-s{font-size:14px;opacity:.9}
+.grade-fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;margin:10px 0}.grade-fotos img{width:100%;height:110px;object-fit:cover;border-radius:10px;display:block}
+.festa-caixa b{color:var(--ac)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-<header><h1>Saúde e Rotina</h1><span id="hdr" class="mut" style="color:#fff"></span></header>
+<header><h1 class="marca"><img src="img/icon-64.png" alt="">Saúde e Rotina</h1><span id="hdr" class="mut" style="color:#fff"></span></header>
 <main id="app"><div class="card">Carregando…</div></main>
 <footer style="max-width:720px;margin:-80px auto 90px;padding:0 12px;font-size:13px;color:var(--mut)"><b>Aviso:</b> o questionário serve para personalizar a rotina e as sugestões. Ele não é diagnóstico e não substitui o médico ou o nutricionista. Mudanças em remédios dependem sempre do médico.</footer>
 <nav id="nav" style="display:none">
@@ -127,6 +156,8 @@ body{font-size:16px}
 <script src="v4.js"></script>
 <script src="v5.js"></script>
 <script src="v6.js"></script>
+<script src="frases.js"></script>
+<script src="v7.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

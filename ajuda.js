@@ -1,8 +1,13 @@
 // Treinamento de uso do sistema. Atualize este arquivo sempre que o app mudar
 // e aumente a VERSAO para que todos vejam o aviso de novidades.
 window.AJUDA = {
-  VERSAO: '2.6 — 20/12/2026',
+  VERSAO: '2.7 — 20/12/2026',
   NOVIDADES: [
+    'Versão 2.7: visual novo, mais limpo e profissional, com verde-petróleo como cor principal, letras mais legíveis e modo escuro automático.',
+    'Ícone novo do app (anel de metas com o corredor ao nascer do sol) e ilustrações nas telas.',
+    'Fotos de pessoas treinando no Início, no Treino e na tela de entrada, que mudam conforme o seu perfil e a hora do dia. Créditos em Mais → Cadastro e ajuda → Sobre as fotos.',
+    'Mais de 700 frases escritas uma a uma, por tema, momento (segunda-feira, aniversário, recomeço) e objetivo, além de perguntas, curiosidades e minidesafios. Nenhuma se repete até você ver todas. Toque em 🤍 para favoritar ou em 👎 para não ver mais.',
+    'Avisos do celular com 20 textos diferentes para cada tipo.',
     'Versão 2.6: muito mais variedade. Mais de 300 receitas (o mesmo alimento em vários preparos, com a mesma quantidade do plano), frutas da estação e nenhum prato repetido em dias seguidos.',
     'Botões "Trocar hoje" e "Não gostei" nas receitas e no cartão Agora: o prato de que você não gosta não aparece mais.',
     'Treino para todo tipo de pessoa: mais de 60 exercícios para casa, halteres, elástico, academia, ar livre e sentado (cadeira de rodas ou limitação), em níveis fácil, médio e difícil, que avançam a cada 4 semanas. Treinos de 5 a 60 minutos.',

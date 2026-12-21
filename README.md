@@ -20,6 +20,14 @@ Paleta principal índigo e violeta com destaque coral (`--ac`, `--ac2`), fonte N
 | `ajuda.js` | Treinamento de uso do sistema e novidades da versão |
 | `manifest.json`, `icon.svg` | Instalação no celular |
 
+## Versão 2.7 (20/12/2026)
+
+- Repaginação: tema verde-petróleo (#0E4F4A) com destaque laranja, sem degradês pesados, modo escuro; bloco de estilos "Repaginação 2.7" no fim do `<style>` do `index.html`.
+- Ícone: gerado no Canva (opção 162.6 escolhida pelo Norton), em `img/icon-*.png` (manifest, favicon, apple-touch, notificações). Ilustrações de apoio em `img/apoio-*.png` nos grupos do Mais.
+- Fotos: 97 fotos do Pexels aprovadas pelo Norton (`fotos-aprovadas.json`, embutidas no `v7.js`), em faixas no Início, no Treino e no login, por sexo do perfil e hora do dia; tela de créditos `creditos`. `escolha-fotos.html` é a página usada para a aprovação (fora do app).
+- Frases: `frases.js` com cerca de 620 frases novas escritas uma a uma (12 temas, perguntas, curiosidades, minidesafios e momentos), mais as 115 originais; `escolherFrase()` alterna temas, segue o objetivo e a idade, respeita momentos especiais, não repete por pessoa (`config.frases_vistas`) e guarda favoritas e recusadas (`frases_fav`, `frases_nao`).
+- Edge Function `lembretes` v5: 20 textos por tipo de aviso.
+
 ## Versão 2.6 (20/12/2026)
 
 - `v6.js`: receitas geradas por combinação (proteínas × 8 preparos, saladas, verduras × 4 preparos, raízes × 4 preparos, frutas × acompanhamento, ovos, sopas, ceias), cerca de 320 no total; frutas da estação (`meses`); rodízio `semanaISO*7 + dia` sem repetir em dias seguidos; trocas e "não gostei" em `profiles.config` (`trocas`, `nao_gostei`); porções por objetivo (`fatorPorcao`: emagrecer 0,85, ganhar 1,15), aplicadas em `planejado`, lista de compras e nutrientes; filtros por tempo de cozinhar e economia.

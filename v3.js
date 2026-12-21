@@ -21,13 +21,15 @@ const IC = {
   lembretes: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   privacidade: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   respirar: '<path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/>',
+  creditos: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-8 8"/>',
   pesquisa: '<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
   ajuda: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
   admin: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>',
   mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/>'
 };
 const svgIc = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
-const icoQ = (k, cor) => `<span class="ico ${cor || ''}">${svgIc(k)}</span>`;
+const IMG_GRUPO = { receitas: 'img/apoio-comida.png', treino: 'img/apoio-corredor.png', emocional: 'img/apoio-coracao.png', ajuda: 'img/icon-192.png' };
+const icoQ = (k, cor, grupo) => grupo && IMG_GRUPO[k] ? `<span class="ico" style="background:none!important;padding:0"><img src="${IMG_GRUPO[k]}" alt=""></span>` : `<span class="ico ${cor || ''}">${svgIc(k)}</span>`;
 
 // ---------- TELA MAIS (sanfona, igual ao Cupom, uai!) ----------
 let ultimoMais = null;
@@ -55,21 +57,22 @@ async function renderMais() {
     privacidade: ['Privacidade', 'Seus dados e a conta'],
     ajuda: ['Como usar', 'Passo a passo do app'],
     pesquisa: ['Avaliar o app', 'Sua opinião'],
+    creditos: ['Sobre as fotos', 'Créditos dos fotógrafos'],
     admin: ['Administração', 'Usuários e validade']
   };
   const G = [
     ['g-alim', 'Alimentação', 'Plano, receitas, compras…', 'receitas', 'laranja', ['plano', 'receitas', 'compras', 'nutrientes']],
     ['g-saude', 'Corpo e saúde', 'Treino, respiração, medidas…', 'treino', '', ['treino', 'respirar', 'medidas', 'exames', 'medico']],
     ['g-mente', 'Emocional e avaliação', 'Lições e questionário', 'emocional', 'laranja', ['emocional', 'avaliacao']],
-    ['g-ajuda', 'Cadastro e ajuda', 'Lembretes, privacidade…', 'ajuda', '', ['lembretes', 'privacidade', 'ajuda', 'pesquisa', ...(S.profile.is_admin ? ['admin'] : [])]]
+    ['g-ajuda', 'Cadastro e ajuda', 'Lembretes, privacidade…', 'ajuda', '', ['lembretes', 'privacidade', 'ajuda', 'pesquisa', 'creditos', ...(S.profile.is_admin ? ['admin'] : [])]]
   ];
   const quadro = (id) => `<button data-ir="${id}" class="${id === ultimoMais ? 'ultimo-mais' : ''}">${icoQ(id)}<span>${esc(T[id][0])}</span><small>${esc(T[id][1])}</small></button>`;
-  $('#app').innerHTML = `<div class="tit-mais"><h2>Mais</h2><span class="mut">Toque num grupo para ver as opções</span></div><div class="sanfona">${G.map(([gid, t, sub, ic, cor, ids]) => `<div class="sanf-grupo"><button class="sanf-cab" data-g="${gid}">${icoQ(ic, cor)}<span><b>${t}</b><small>${sub}</small></span><span class="seta">${gruposAbertos.has(gid) ? '▾' : '▸'}</span></button>${gruposAbertos.has(gid) ? `<div class="grade">${ids.map(quadro).join('')}</div>` : ''}</div>`).join('')}</div>`;
+  $('#app').innerHTML = `<div class="tit-mais"><h2>Mais</h2><span class="mut">Toque num grupo para ver as opções</span></div><div class="sanfona">${G.map(([gid, t, sub, ic, cor, ids]) => `<div class="sanf-grupo"><button class="sanf-cab" data-g="${gid}">${icoQ(ic, cor, true)}<span><b>${t}</b><small>${sub}</small></span><span class="seta">${gruposAbertos.has(gid) ? '▾' : '▸'}</span></button>${gruposAbertos.has(gid) ? `<div class="grade">${ids.map(quadro).join('')}</div>` : ''}</div>`).join('')}</div>`;
   document.querySelectorAll('.sanf-cab').forEach((b) => (b.onclick = () => { const g = b.dataset.g; gruposAbertos.has(g) ? gruposAbertos.delete(g) : gruposAbertos.add(g); renderMais(); }));
   document.querySelectorAll('[data-ir]').forEach((b) => (b.onclick = () => { ultimoMais = b.dataset.ir; go(b.dataset.ir); }));
 }
 // telas que pertencem ao Mais: o botão Voltar volta para ele
-const TELAS_MAIS = ['plano', 'receitas', 'compras', 'nutrientes', 'treino', 'respirar', 'medidas', 'exames', 'medico', 'emocional', 'avaliacao', 'lembretes', 'privacidade', 'ajuda', 'admin'];
+const TELAS_MAIS = ['creditos', 'plano', 'receitas', 'compras', 'nutrientes', 'treino', 'respirar', 'medidas', 'exames', 'medico', 'emocional', 'avaliacao', 'lembretes', 'privacidade', 'ajuda', 'admin'];
 function voltarMaisHTML(t) { return TELAS_MAIS.includes(t) ? `<button class="voltar-mais" id="voltarMais">‹ Mais</button>` : ''; }
 
 // ---------- FRASE DO DIA ----------
