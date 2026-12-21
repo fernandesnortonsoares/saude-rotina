@@ -151,3 +151,6 @@ Paleta principal índigo e violeta com destaque coral (`--ac`, `--ac2`), fonte N
 - `is_active()` exige `status = 'ativo'` e `valid_until >= now()` (ou admin). Trigger `proteger_perfil` impede o usuário de mudar status, validade, CPF e admin.
 - RPCs: `admin_status(p_user, p_status, p_dias)` (aprovar com 30 dias, bloquear, desbloquear, recusar), `admin_definir_validade` (liberar até a data), `cpf_em_uso` (cadastro), `admin_usuarios` com CPF, cidade, WhatsApp, situação e dias na semana.
 - App: cadastro com CPF validado; telas "Cadastro recebido" e "Acesso bloqueado"; Administração com resumo, cadastros esperando aprovação, Liberar +15/30/60/90 ou data, WhatsApp e Bloquear; aviso no Mais; senha numérica local (como no Cupom, uai!).
+
+## Versão 2.13 (21/12/2026)
+- Refeições: botão ✕ (desmarcar) em todo item do plano já anotado e "Desmarcar tudo" por refeição (apaga os `meal_logs` do dia e da refeição).

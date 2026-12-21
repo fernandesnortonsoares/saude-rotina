@@ -475,12 +475,12 @@ async function renderHoje() {
       const rk = i.receita ? receitaDoDia(i.receita, dia) : null, rc = rk ? RECEITAS[rk] : null;
       const nome = rc ? rc.nome : i.alimento, plan = rc ? planejado(i, dia) : i.qtd, un = rc ? 'g' : i.unidade || '';
       if (rc && !rc.peso) { h += `<div class="it"><div>${esc(nome)}<div class="plan">Sem registro de quantidade</div></div><span></span><span></span></div>`; return; }
-      h += `<div class="it"><div>${esc(nome)}<div class="plan">Planejado: ${plan ?? '-'} ${esc(un)}${rc ? ` · <a href="#" class="verrec" data-rk="${rk}">ver receita</a>` : ''}</div></div>
+      h += `<div class="it"${l ? ' style="grid-template-columns:1fr 80px 34px 40px"' : ''}><div>${esc(nome)}<div class="plan">Planejado: ${plan ?? '-'} ${esc(un)}${rc ? ` · <a href="#" class="verrec" data-rk="${rk}">ver receita</a>` : ''}</div></div>
       <input type="number" step="any" inputmode="decimal" class="ml" data-id="${i.id}" data-meal="${r.key}" data-nome="${esc(nome)}" data-un="${esc(un)}" data-plan="${plan ?? ''}" placeholder="comi" value="${l ? l.qtd ?? '' : ''}">
-      <span class="mut">${esc(un)}</span></div>`;
+      <span class="mut">${esc(un)}</span>${l ? `<button class="s del" data-id="${l.id}" aria-label="Desmarcar">✕</button>` : ''}</div>`;
     });
     extras.forEach((l) => { h += `<div class="it"><div>${esc(l.alimento)}<div class="plan">${l.tipo === 'troca' ? 'Troca' : 'Fora do plano'}</div></div><div>${l.qtd ?? ''} ${esc(l.unidade || '')}</div><button class="s del" data-id="${l.id}" aria-label="Apagar">✕</button></div>`; });
-    h += `<div class="row" style="margin-top:8px"><button class="b comi" data-meal="${r.key}">✔ Comi como planejado</button><button class="s addx" data-meal="${r.key}" data-tipo="troca">Troquei por outro</button><button class="s addx" data-meal="${r.key}" data-tipo="extra">Adicionar fora do plano</button></div></div>`;
+    h += `<div class="row" style="margin-top:8px"><button class="b comi" data-meal="${r.key}">✔ Comi como planejado</button><button class="s addx" data-meal="${r.key}" data-tipo="troca">Troquei por outro</button><button class="s addx" data-meal="${r.key}" data-tipo="extra">Adicionar fora do plano</button>${(logs || []).some((l) => l.meal === r.key) ? `<button class="s desm" data-meal="${r.key}">Desmarcar tudo</button>` : ''}</div></div>`;
   }
   h += `<div class="card"><h2>Fora de qualquer refeição</h2><button class="s addx" data-meal="avulso" data-tipo="extra">Adicionar o que comi</button>
   ${(logs || []).filter((l) => l.meal === 'avulso').map((l) => `<div class="it"><div>${esc(l.alimento)}</div><div>${l.qtd ?? ''} ${esc(l.unidade || '')}</div><button class="s del" data-id="${l.id}">✕</button></div>`).join('')}</div>`;
@@ -558,6 +558,7 @@ async function renderHoje() {
     } catch (e) { err(e); }
   };
   document.querySelectorAll('.addx').forEach((b) => (b.onclick = () => dialogoExtra(dia, b.dataset.meal, b.dataset.tipo)));
+  document.querySelectorAll('.desm').forEach((b) => (b.onclick = async () => { if (!confirm('Desmarcar tudo o que foi anotado nesta refeição hoje?')) return; const { error } = await sb.from('meal_logs').delete().eq('dia', S.dia).eq('meal', b.dataset.meal); if (error) return err(error); toast('Refeição desmarcada'); renderHoje(); }));
   document.querySelectorAll('.del').forEach((b) => (b.onclick = async () => { const { error } = await sb.from('meal_logs').delete().eq('id', b.dataset.id); if (error) return err(error); renderHoje(); }));
   document.querySelectorAll('.cnt-b').forEach((b) => (b.onclick = async () => {
     agua[b.dataset.k] = Math.max(0, (agua[b.dataset.k] || 0) + Number(b.dataset.d));

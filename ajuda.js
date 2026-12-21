@@ -1,8 +1,9 @@
 // Treinamento de uso do sistema. Atualize este arquivo sempre que o app mudar
 // e aumente a VERSAO para que todos vejam o aviso de novidades.
 window.AJUDA = {
-  VERSAO: '2.12 — 21/12/2026',
+  VERSAO: '2.13 — 21/12/2026',
   NOVIDADES: [
+    'Anotou errado? Na tela de Refeições, todo item anotado tem o botão ✕ para desmarcar, e cada refeição tem "Desmarcar tudo".',
     'Cadastro novo pede nome completo, CPF, cidade e WhatsApp. Quem se cadastra espera a aprovação do administrador para começar a usar.',
     'Senha para abrir o app: em Privacidade, crie uma senha de 4 a 8 números. Se esquecer, tire a senha com o seu CPF.',
     'Troca rápida na tela inicial: toque em "Troquei alguma coisa", escolha o item, toque no que comeu no lugar e salve. O resto conta como comido, e a troca não conta como falta.',
