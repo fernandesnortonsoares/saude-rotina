@@ -8,8 +8,15 @@ const BEBIDAS = [
   ['agua', '💧', 'Água', true], ['suco', '🍋', 'Suco sem açúcar', true], ['suco_pouco', '🍊', 'Suco com pouco açúcar', true], ['suco_acucar', '🧃', 'Suco com açúcar', true], ['cha', '🍵', 'Chá', true], ['leite', '🥛', 'Leite', true],
   ['zero', '🫧', 'H2OH ou zero', true], ['sopa', '🍲', 'Sopa', true], ['refri', '🥤', 'Refrigerante comum', false], ['alcool', '🍺', 'Bebida alcoólica', false], ['outro', '🧃', 'Outro', true]
 ];
+// fruta do suco: açúcar natural aproximado (g por 100 ml de suco pronto, sem açúcar adicionado)
+const SUCOS = [['laranja', 'Laranja', 8.5], ['limao', 'Limão', 1], ['morango', 'Morango', 4.5], ['maracuja', 'Maracujá', 3], ['abacaxi', 'Abacaxi', 9], ['manga', 'Manga', 12], ['uva', 'Uva', 15], ['goiaba', 'Goiaba', 6], ['acerola', 'Acerola', 3], ['melancia', 'Melancia', 6], ['caju', 'Caju', 7], ['misto', 'Misto', 9], ['outra', 'Outra fruta', 8]];
+const ACUCAR_ADD = { suco: 0, suco_pouco: 4, suco_acucar: 10 };
+const ehSuco = (t) => t in ACUCAR_ADD;
+const acucarSuco = (t, ml, fruta) => { const f = SUCOS.find((x) => x[0] === fruta) || SUCOS[SUCOS.length - 1]; return ((f[2] + ACUCAR_ADD[t]) * ml) / 100; };
+const nomeLiq = (t, fruta) => { const b = BEBIDAS.find((x) => x[0] === t)?.[2] || t; if (!ehSuco(t) || !fruta) return b; const f = SUCOS.find((x) => x[0] === fruta); const nf = f ? (f[0] === 'outra' ? 'outra fruta' : f[1].toLowerCase()) : fruta; return b.replace('Suco', 'Suco de ' + nf); };
 const TAMANHOS = [[250, 'Copo 250 ml'], [350, 'Copo grande 350 ml'], [500, 'Garrafinha 500 ml']];
 const COR_BEB = { agua: '#3b82f6', suco: '#f59e0b', suco_pouco: '#fb923c', suco_acucar: '#ea580c', cha: '#84cc16', leite: '#a3a3a3', zero: '#06b6d4', sopa: '#ef4444', outro: '#8b5cf6' };
+const diabL0 = () => { try { return restricoes().acucar; } catch (e) { return false; } };
 function resumoLiquidos(liq, agua, sopaAuto) {
   const it = [...(liq?.itens || [])];
   if (!it.length && agua?.copos) it.push(['agua', agua.copos * 250, '']); // registros antigos
@@ -27,12 +34,12 @@ async function sopaDoDia(dia) {
   const [{ data: it }, { data: lg }] = await Promise.all([sb.from('plan_items').select('id,receita').eq('weekday', weekday(dia)).eq('receita', 'sopa'), sb.from('meal_logs').select('plan_item_id,qtd').eq('dia', dia).eq('meal', 'noite')]);
   return (it || []).some((i) => (lg || []).some((l) => l.plan_item_id === i.id && l.qtd > 0));
 }
-async function adicionarLiquido(dia, tipo, ml) {
+async function adicionarLiquido(dia, tipo, ml, fruta) {
   const liq = await getDaily(dia, 'liquidos');
   const itens = [...(liq.itens || [])];
   if (!itens.length) { const a = await getDaily(dia, 'agua'); if (a.copos) itens.push(['agua', a.copos * 250, '']); }
   const hora = dia === hojeISO() ? new Date().toTimeString().slice(0, 5) : '';
-  itens.push([tipo, ml, hora]);
+  itens.push(fruta ? [tipo, ml, hora, fruta] : [tipo, ml, hora]);
   await setDaily(dia, 'liquidos', { itens });
   const r = resumoLiquidos({ itens });
   const a = await getDaily(dia, 'agua');
@@ -44,6 +51,8 @@ async function liquidosCardHTML(dia) {
   const r = resumoLiquidos(liq, agua, sopa);
   const barra = Object.entries(r.por).filter(([t]) => COR_BEB[t]).map(([t, ml]) => `<i style="width:${Math.min(100, (ml / META_ML) * 100)}%;background:${COR_BEB[t]}" title="${t}"></i>`).join('');
   const al = [];
+  const acucarDia = r.itens.filter((x) => ehSuco(x[0])).reduce((a, x) => a + acucarSuco(x[0], x[1], x[3]), 0);
+  if (acucarDia > 0) al.unshift(`Açúcar dos sucos hoje: cerca de ${Math.round(acucarDia)} g${acucarDia > (diabL0() ? 25 : 50) ? (diabL0() ? ' — passou do recomendado para quem tem diabetes. Prefira água no resto do dia.' : ' — passou do recomendado. Prefira água no resto do dia.') : '.'}`);
   if ((r.por.suco || 0) + (r.por.suco_pouco || 0) + (r.por.suco_acucar || 0) > 500) al.push('Mais de 2 copos de suco hoje. Mesmo sem açúcar, a fruta tem açúcar natural: prefira água por causa da glicose.');
   const diabL = (() => { try { return restricoes().acucar; } catch (e) { return false; } })();
   if (r.por.suco_acucar) al.push(diabL ? 'Suco com açúcar sobe a glicose rápido. Prefira suco sem açúcar ou a fruta inteira, e acompanhe com proteína.' : 'Suco com açúcar tem bastante açúcar. Prefira sem açúcar ou a fruta inteira.');
@@ -52,17 +61,20 @@ async function liquidosCardHTML(dia) {
   if (r.por.alcool) al.push('Bebida alcoólica não conta na meta, atrapalha o sono e a glicose. Se usa remédio para diabetes, converse com o médico sobre álcool.');
   return `<div class="card" id="liqCard"><h2>Líquidos: ${fmtN(r.total / 1000)} de ${fmtN(META_ML / 1000)} L</h2>
   <div class="bar barra-liq">${barra}</div>
-  <p class="mut">${Object.entries(r.por).map(([t, ml]) => `${BEBIDAS.find((b) => b[0] === t)?.[2] || t} ${ml} ml`).join(' · ') || 'Nada registrado ainda.'}${sopa ? ' (a sopa da noite entrou sozinha)' : ''}</p>
+  <p class="mut">${Object.entries(r.itens.reduce((g, x) => { const k = nomeLiq(x[0], x[3]); g[k] = (g[k] || 0) + x[1]; return g; }, {})).map(([n, ml]) => `${esc(n)} ${ml} ml`).join(' · ') || 'Nada registrado ainda.'}${sopa ? ' (a sopa da noite entrou sozinha)' : ''}</p>
   <div class="beb-grade">${BEBIDAS.map(([k, ic, n]) => `<button class="s beb" data-t="${k}">${ic} ${n}</button>`).join('')}</div>
+  <div id="liqFruta" style="display:none;margin-top:8px"><div class="mut" id="liqFQ"></div><div class="beb-grade">${SUCOS.map(([k, n]) => `<button class="s liqF" data-f="${k}">${n}</button>`).join('')}</div><input id="liqFOutra" placeholder="Qual fruta?" style="display:none;margin-top:6px"></div>
   <div id="liqTam" style="display:none;margin-top:8px"><div class="mut" id="liqQual"></div><div class="row">${TAMANHOS.map(([ml, n]) => `<button class="b liqMl" data-ml="${ml}">${n}</button>`).join('')}<input type="number" id="liqOutro" placeholder="ml" style="width:80px"><button class="s" id="liqOk">OK</button></div></div>
   ${r.itens.filter((x) => x[2] !== 'auto').length ? `<button class="s" id="liqDesf" style="margin-top:8px">↶ Desfazer o último</button>` : ''}
   ${al.map((a) => `<div class="alert" style="margin-top:8px">${esc(a)}</div>`).join('')}</div>`;
 }
 async function ligarLiquidos(dia) {
   const el = $('#liqCard'); if (!el) return;
-  let tipo = null;
-  const add = async (ml) => { if (!ml) return; try { await adicionarLiquido(dia, tipo, ml); toast('Registrado'); el.outerHTML = await liquidosCardHTML(dia); ligarLiquidos(dia); } catch (e) { err(e); } };
-  el.querySelectorAll('.beb').forEach((b) => (b.onclick = () => { tipo = b.dataset.t; $('#liqTam').style.display = 'block'; $('#liqQual').textContent = 'Quanto de ' + BEBIDAS.find((x) => x[0] === tipo)[2].toLowerCase() + '?'; }));
+  let tipo = null, fruta = null;
+  const add = async (ml) => { if (!ml) return; if (ehSuco(tipo) && !fruta) return toast('Escolha a fruta do suco'); try { await adicionarLiquido(dia, tipo, ml, ehSuco(tipo) ? (fruta === 'outra' && $('#liqFOutra')?.value.trim() ? $('#liqFOutra').value.trim().toLowerCase() : fruta) : null); toast('Registrado'); el.outerHTML = await liquidosCardHTML(dia); ligarLiquidos(dia); } catch (e) { err(e); } };
+  const pedirTam = () => { $('#liqTam').style.display = 'block'; $('#liqQual').textContent = 'Quanto de ' + nomeLiq(tipo, fruta).toLowerCase() + '?'; };
+  el.querySelectorAll('.beb').forEach((b) => (b.onclick = () => { tipo = b.dataset.t; fruta = null; $('#liqTam').style.display = 'none'; if (ehSuco(tipo)) { $('#liqFruta').style.display = 'block'; $('#liqFQ').textContent = 'De que fruta foi o ' + BEBIDAS.find((x) => x[0] === tipo)[2].toLowerCase() + '?'; } else { $('#liqFruta').style.display = 'none'; pedirTam(); } }));
+  el.querySelectorAll('.liqF').forEach((b) => (b.onclick = () => { fruta = b.dataset.f; el.querySelectorAll('.liqF').forEach((x) => x.classList.toggle('b', x === b)); const o = $('#liqFOutra'); o.style.display = fruta === 'outra' ? 'block' : 'none'; pedirTam(); }));
   el.querySelectorAll('.liqMl').forEach((b) => (b.onclick = () => add(Number(b.dataset.ml))));
   $('#liqOk').onclick = () => add(Number($('#liqOutro').value));
   const d = $('#liqDesf'); if (d) d.onclick = async () => { const liq = await getDaily(dia, 'liquidos'); const itens = (liq.itens || []).slice(0, -1); await setDaily(dia, 'liquidos', { itens }); const r = resumoLiquidos({ itens }); const a = await getDaily(dia, 'agua'); await setDaily(dia, 'agua', { ...a, copos: Math.round((r.por.agua || 0) / 250) }); el.outerHTML = await liquidosCardHTML(dia); ligarLiquidos(dia); };

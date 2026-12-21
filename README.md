@@ -161,3 +161,6 @@ Paleta principal índigo e violeta com destaque coral (`--ac`, `--ac2`), fonte N
 
 ## Versão 2.15 (21/12/2026)
 - Líquidos: novos tipos `suco_pouco` e `suco_acucar` (contam na meta) com alerta de glicose para quem tem diabetes.
+
+## Versão 2.16 (21/12/2026)
+- Líquidos: suco pede a fruta (`SUCOS` em v4.js, açúcar natural aproximado por 100 ml) e grava `[tipo, ml, hora, fruta]`; açúcar do dia = fruta + adoçado (`ACUCAR_ADD`), com alerta acima de 25 g (diabetes) ou 50 g.

@@ -1,8 +1,9 @@
 // Treinamento de uso do sistema. Atualize este arquivo sempre que o app mudar
 // e aumente a VERSAO para que todos vejam o aviso de novidades.
 window.AJUDA = {
-  VERSAO: '2.15 — 21/12/2026',
+  VERSAO: '2.16 — 21/12/2026',
   NOVIDADES: [
+    'Suco: escolha também a fruta. O app calcula o açúcar aproximado dos sucos do dia e avisa quando passar do recomendado.',
     'Líquidos: agora dá para anotar suco sem açúcar, com pouco açúcar ou com açúcar.',
     'Depois de uma troca, o app mostra como ela mexeu no seu dia (proteína, carboidrato, calorias, gordura e sal) e como equilibrar nas próximas refeições.',
     'Em "Troquei por outro", escolha no lugar de qual item do plano foi a troca.',
