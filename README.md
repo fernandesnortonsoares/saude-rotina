@@ -154,3 +154,7 @@ Paleta principal índigo e violeta com destaque coral (`--ac`, `--ac2`), fonte N
 
 ## Versão 2.13 (21/12/2026)
 - Refeições: botão ✕ (desmarcar) em todo item do plano já anotado e "Desmarcar tudo" por refeição (apaga os `meal_logs` do dia e da refeição).
+
+## Versão 2.14 (21/12/2026)
+- Avaliação da troca (`mostrarAvaliacaoTroca` em v8.js): compara o item planejado (receita ou tabela) com o substituto (ALIMENTOS + `ALIM_TROCA`, valores aproximados TACO), sinais verde/amarelo/vermelho e dicas para as próximas refeições; aviso do médico só para quem informou condição de saúde.
+- "Troquei por outro" pede "No lugar de" e grava a troca ligada ao item do plano.

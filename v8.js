@@ -132,7 +132,8 @@ async function abrirTrocaRapida(dia, ref) {
         const { error: e2 } = await sb.from('meal_logs').insert(rows); if (e2) throw e2;
         const n = Object.keys(trocas).length;
         toast(`✔ ${ref.nome} registrado${n ? ` (${n} troca${n > 1 ? 's' : ''})` : ''}`);
-        renderInicioV4();
+        await renderInicioV4();
+        if (n) mostrarAvaliacaoTroca(ref.key, alvo.filter((i) => trocas[i.id]).map((i) => ({ item: i, dia, para: trocas[i.id], g: planejado(i, dia) })));
       } catch (e) { err(e); }
     };
   };
@@ -278,3 +279,78 @@ renderPrivacidade = async function (...a) {
   const tt = $('#pinTirar'); if (tt) tt.onclick = () => { senhaGuardada(null); toast('Senha retirada'); renderPrivacidade(); };
   return r;
 };
+
+// 2.14: avaliação da troca (planejado x o que entrou no lugar)
+const semAcN = (x) => (x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+// alimentos comuns em trocas que não estão na tabela principal (por 100 g, valores aproximados da TACO)
+const ALIM_TROCA = [
+  ['Mussarela', 330, 22.6, 25.2, 3.0, 581, ['mucarela', 'muzzarela', 'queijo mussarela']], ['Queijo prato', 360, 22.7, 29.1, 1.9, 580],
+  ['Carne moída', 212, 26.7, 10.9, 0, 52, ['carne moida', 'carne']], ['Bife', 194, 35.9, 4.5, 0, 56, ['contrafile', 'alcatra', 'patinho']],
+  ['Frango', 159, 32.0, 2.5, 0, 50, ['frango desfiado', 'peito de frango']], ['Peixe', 154, 26.0, 4.7, 0, 60, ['tilapia', 'file de peixe']],
+  ['Pão francês', 300, 8.0, 3.1, 58.6, 648, ['pao']], ['Pão de forma integral', 253, 9.4, 3.7, 49.9, 506, ['pao integral', 'pao de forma']],
+  ['Pão de queijo', 363, 5.1, 24.6, 34.2, 773], ['Arroz', 128, 2.5, 0.2, 28.1, 1, ['arroz branco']], ['Arroz integral', 124, 2.6, 1.0, 25.8, 1],
+  ['Feijão', 76, 4.8, 0.5, 13.6, 2], ['Macarrão', 102, 3.4, 0.6, 19.9, 1, ['massa', 'espaguete']], ['Cuscuz de milho', 113, 2.2, 0.7, 25.3, 247, ['cuscuz']],
+  ['Presunto', 94, 14.3, 2.7, 2.1, 1039], ['Peito de peru', 100, 17.0, 2.0, 3.0, 1100, ['peru']], ['Salsicha', 257, 12.0, 21.0, 3.0, 1200],
+  ['Linguiça', 296, 20.5, 23.0, 0, 1200], ['Batata frita', 267, 5.0, 13.1, 35.6, 2], ['Mel', 309, 0, 0, 84, 6], ['Chá', 1, 0, 0, 0.2, 1],
+  ['Sopa de legumes', 50, 2.0, 1.5, 7.0, 300, ['sopa']], ['Salada', 20, 1.2, 0.2, 3.5, 10], ['Castanhas', 643, 14.5, 63.5, 15.1, 1, ['castanha']], ['Fruta', 60, 0.8, 0.3, 15, 1],
+].map(([nome, kcal, prot, gord, carb, na, al]) => ({ nome, n: { kcal, prot, gord, carb, na }, al: al || [] }));
+function acharAlimento(nome) {
+  const q = semAcN(nome).replace(/s$/, ''); if (!q) return null;
+  const ex = ALIM_TROCA.find((a) => semAcN(a.nome) === q || a.al.includes(q)); if (ex) return ex;
+  const L = [...Object.values(ALIMENTOS), ...ALIM_TROCA];
+  return L.find((a) => semAcN(a.nome) === q) || L.find((a) => semAcN(a.nome).startsWith(q)) || L.find((a) => q.startsWith(semAcN(a.nome).split(' ')[0]) && semAcN(a.nome).split(' ')[0].length > 3) || L.find((a) => semAcN(a.nome).includes(q)) || null;
+}
+const N0 = () => ({ kcal: 0, prot: 0, gord: 0, carb: 0, na: 0 });
+function nutrPlanejado(t) {
+  if (!t.item) return null;
+  const i = t.item, rk = i.receita ? receitaDoDia(i.receita, t.dia) : null, g = planejado(i, t.dia);
+  if (rk && RECEITAS[rk].peso && g) return nutrReceita(rk, g / RECEITAS[rk].peso);
+  const a = acharAlimento(i.alimento); if (!a || !g) return null;
+  const gr = (i.unidade === 'un' || i.unidade === 'fatia') && a.gun ? g * a.gun : g;
+  const n = N0(); Object.keys(n).forEach((k) => (n[k] = (a.n[k] || 0) * gr / 100)); return n;
+}
+function nutrNovo(t, gPadrao) {
+  const a = acharAlimento(t.para); if (!a) return null;
+  const g = t.g || gPadrao || 100;
+  const n = N0(); Object.keys(n).forEach((k) => (n[k] = (a.n[k] || 0) * g / 100)); return { n, a, g };
+}
+function mostrarAvaliacaoTroca(meal, lista) {
+  const ref = D.REFEICOES.find((r) => r.key === meal);
+  const A = S.assess?.answers || {}, conds = Object.keys(A).filter((k) => k.startsWith('cond_')).flatMap((k) => (Array.isArray(A[k]) ? A[k] : [])).filter((x) => !/nenhum/i.test(x));
+  const cond = conds.join(' '), diab = /Diabetes|Pré-diabetes/i.test(cond), temCond = conds.length > 0;
+  let h = '', semAval = [], dKcal = 0, dGord = 0, dNa = 0;
+  lista.forEach((t) => {
+    const p = nutrPlanejado(t), nv = nutrNovo(t, t.item ? planejado(t.item, t.dia) : null);
+    const nomeDe = t.item ? (t.item.receita ? RECEITAS[receitaDoDia(t.item.receita, t.dia)].nome : t.item.alimento) : 'item';
+    if (!nv) { semAval.push(t.para); return; }
+    const pl = p || N0(), n = nv.n, d = (k) => n[k] - pl[k];
+    dKcal += d('kcal'); dGord += d('gord'); dNa += d('na');
+    const linha = (cor, tit, txt) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0"><span>${cor} ${tit}</span><span class="mut" style="text-align:right">${txt}</span></div>`;
+    const sinal = (v, un) => (Math.abs(v) < (un === 'mg' ? 50 : 3) ? 'igual' : (v > 0 ? '+' : '−') + Math.round(Math.abs(v)) + ' ' + un);
+    const cP = d('prot') <= -8 ? '🟡' : '🟢', cK = d('kcal') > 250 ? '🔴' : d('kcal') > 100 ? '🟡' : '🟢', cG = d('gord') > 12 ? '🔴' : d('gord') > 5 ? '🟡' : '🟢';
+    const cN = d('na') > 500 ? '🔴' : d('na') > 200 ? '🟡' : '🟢', cC = d('carb') > (diab ? 15 : 30) ? (diab ? '🔴' : '🟡') : '🟢';
+    h += `<div style="font-weight:700;margin:6px 0 4px">${esc(nomeDe)} → ${esc(nv.a.nome)} (${Math.round(nv.g)} g)</div>
+      ${p ? '' : '<div class="mut">Não tenho os números do item planejado; comparei só o que entrou.</div>'}
+      ${linha(cP, 'Proteína', sinal(d('prot'), 'g') + ` (${Math.round(n.prot)} g)`)}
+      ${linha(cC, diab ? 'Açúcar no sangue (carboidrato)' : 'Carboidrato', d('carb') > 5 ? sinal(d('carb'), 'g') : 'quase não muda')}
+      ${linha(cK, 'Calorias', sinal(d('kcal'), 'kcal'))}
+      ${linha(cG, 'Gordura', sinal(d('gord'), 'g'))}
+      ${linha(cN, 'Sal (sódio)', sinal(d('na'), 'mg') + (d('na') > 300 ? ` · ${Math.round((n.na / 2000) * 100)}% do dia` : ''))}`;
+  });
+  if (!h && !semAval.length) return;
+  const dicas = [];
+  if (dGord > 5) dicas.push('prefira carne magra ou frango, sem fritura e sem queijo');
+  if (dNa > 200) dicas.push('use pouco sal e evite embutidos e enlatados');
+  if (dKcal > 250) dicas.push('mantenha a porção do planejado, sem repetir');
+  if (dKcal < -250) dicas.push('complete com uma fruta ou uma porção de proteína no lanche');
+  const prox = D.REFEICOES.slice(D.REFEICOES.findIndex((r) => r.key === meal) + 1).map((r) => r.nome.toLowerCase());
+  const card = document.createElement('div'); card.className = 'card'; card.id = 'avTroca'; card.style.border = '2px solid var(--co)';
+  card.innerHTML = `<div class="mut">${esc(ref ? ref.nome : '')} · troca salva</div><h2 style="margin:2px 0 6px">Como a troca mexeu no seu dia</h2>${h}
+    ${semAval.length ? `<div class="mut" style="margin-top:6px">Não consegui avaliar: ${semAval.map(esc).join(', ')} (não está na tabela de alimentos).</div>` : ''}
+    <div style="background:#E1F5EE;color:#085041;border-radius:10px;padding:10px;margin-top:10px"><b>Para equilibrar o dia</b><br>${dicas.length && prox.length ? `No ${prox.slice(0, 2).join(' e no ')}: ${dicas.join('; ')}.` : dicas.length ? `Amanhã: ${dicas.join('; ')}.` : 'A troca ficou equilibrada. Siga o plano nas próximas refeições.'}</div>
+    ${temCond ? `<div class="mut" style="margin-top:8px">Avaliação só sobre alimentação. Para ajustes por causa da sua condição de saúde, confirme com seu médico ou nutricionista.</div>` : ''}
+    <div class="row" style="margin-top:10px"><button class="b" id="avOk" style="flex:1">Entendi</button></div>`;
+  document.querySelector('#avTroca')?.remove();
+  $('#app').prepend(card); window.scrollTo(0, 0);
+  $('#avOk').onclick = () => card.remove();
+}

@@ -1,8 +1,10 @@
 // Treinamento de uso do sistema. Atualize este arquivo sempre que o app mudar
 // e aumente a VERSAO para que todos vejam o aviso de novidades.
 window.AJUDA = {
-  VERSAO: '2.13 — 21/12/2026',
+  VERSAO: '2.14 — 21/12/2026',
   NOVIDADES: [
+    'Depois de uma troca, o app mostra como ela mexeu no seu dia (proteína, carboidrato, calorias, gordura e sal) e como equilibrar nas próximas refeições.',
+    'Em "Troquei por outro", escolha no lugar de qual item do plano foi a troca.',
     'Anotou errado? Na tela de Refeições, todo item anotado tem o botão ✕ para desmarcar, e cada refeição tem "Desmarcar tudo".',
     'Cadastro novo pede nome completo, CPF, cidade e WhatsApp. Quem se cadastra espera a aprovação do administrador para começar a usar.',
     'Senha para abrir o app: em Privacidade, crie uma senha de 4 a 8 números. Se esquecer, tire a senha com o seu CPF.',

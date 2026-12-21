@@ -586,17 +586,28 @@ function alertaCrise() {
 function dialogoExtra(dia, meal, tipo) {
   const box = document.createElement('div');
   box.className = 'card';
-  box.innerHTML = `<h3>${tipo === 'troca' ? 'Troquei por outro' : 'Adicionar fora do plano'}</h3>
+  box.innerHTML = `<h3>${tipo === 'troca' ? 'Troquei por outro' : 'Adicionar fora do plano'}</h3>${tipo === 'troca' ? '<div class="q"><div class="mut">No lugar de</div><select id="x_de"><option value="">(escolha o item do plano)</option></select></div>' : ''}
   <div class="row"><div style="flex:2"><input id="x_nome" placeholder="Alimento"></div><div style="flex:1"><input id="x_qtd" type="number" step="any" placeholder="Qtd"></div>
   <div style="flex:1"><select id="x_un"><option>g</option><option>ml</option><option>un</option><option>fatia</option><option>col.</option><option>copo</option></select></div></div>
   <div class="row" style="margin-top:8px"><button class="b" id="x_ok">Adicionar</button><button class="s" id="x_no">Cancelar</button></div>`;
   $('#app').prepend(box); window.scrollTo(0, 0);
   $('#x_no').onclick = () => box.remove();
+  let itensRef = [];
+  if (tipo === 'troca') sb.from('plan_items').select('*').eq('weekday', weekday(dia)).eq('meal', meal).eq('ativo', true).order('ordem').then(({ data }) => {
+    itensRef = (data || []).filter((i) => planejado(i, dia));
+    $('#x_de').innerHTML += itensRef.map((i) => { const rk = i.receita ? receitaDoDia(i.receita, dia) : null; return `<option value="${i.id}">${esc(rk ? RECEITAS[rk].nome : i.alimento)}</option>`; }).join('');
+  });
   $('#x_ok').onclick = async () => {
     const nome = $('#x_nome').value.trim(); if (!nome) return toast('Informe o alimento');
-    const { error } = await sb.from('meal_logs').insert({ user_id: S.user.id, dia, meal, tipo, alimento: nome, qtd: num($('#x_qtd').value), unidade: $('#x_un').value });
+    const de = tipo === 'troca' ? itensRef.find((i) => i.id === $('#x_de').value) : null;
+    const qtd = num($('#x_qtd').value), un = $('#x_un').value;
+    if (de) { const { error: e0 } = await sb.from('meal_logs').delete().eq('dia', dia).eq('plan_item_id', de.id); if (e0) return err(e0); }
+    let nomeDe = '';
+    if (de) { const rk = de.receita ? receitaDoDia(de.receita, dia) : null; nomeDe = rk ? RECEITAS[rk].nome : de.alimento; }
+    const { error } = await sb.from('meal_logs').insert({ user_id: S.user.id, dia, meal, tipo, alimento: de ? `${nome} (no lugar de ${nomeDe})` : nome, qtd, unidade: un, plan_item_id: de ? de.id : null });
     if (error) return err(error);
-    renderHoje();
+    await renderHoje();
+    if (tipo === 'troca' && typeof mostrarAvaliacaoTroca === 'function') mostrarAvaliacaoTroca(meal, [{ item: de, dia, para: nome, g: un === 'g' || un === 'ml' ? qtd : null }]);
   };
 }
 
