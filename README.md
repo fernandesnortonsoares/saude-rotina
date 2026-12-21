@@ -142,3 +142,6 @@ Paleta principal índigo e violeta com destaque coral (`--ac`, `--ac2`), fonte N
 ## Versão 2.10 (21/12/2026)
 - Aba Registrar virou menu (`renderRegistrar` em v8.js). Cada seção abre em tela própria via `abrirSecao(sec)` → rota `reg`, que reaproveita `renderHoje` e mostra só a seção (`filtrarSecao`).
 - Cards da tela inicial chamam `abrirSecao`.
+
+## Versão 2.11 (21/12/2026)
+- Troca rápida no cartão Agora (`abrirTrocaRapida` em v8.js): item trocado grava `meal_logs` tipo `troca` com o `plan_item_id` e a quantidade planejada (conta como cumprido); sugestões por tipo filtradas por `restricoes()`.
