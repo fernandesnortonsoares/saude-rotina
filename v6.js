@@ -366,13 +366,14 @@ renderInicioV4 = async function () {
   const missoes = [...document.querySelectorAll('#app .card')].find((c) => c.textContent.includes('Missões de hoje'));
   const mesCard = [...document.querySelectorAll('#app .card')].find((c) => c.textContent.includes('Missão do mês'));
   if (mesCard) mesCard.outerHTML = desafioHTML(H);
-  if (missoes) {
+  if (missoes && !document.querySelector('.pratica-sem')) {
     if (b) missoes.insertAdjacentHTML('beforebegin', `<div class="alert">⚡ Bônus do dia: ${b[1]}</div>`);
-    missoes.insertAdjacentHTML('afterend', `<div class="card"><div class="mut">💛 Prática emocional da semana</div><p style="font-size:17px;font-weight:700;margin:6px 0 0">${esc(praticaDaSemana())}</p></div>` + medalhasHTML(H, SQ, totalPts));
+    missoes.insertAdjacentHTML('afterend', `<div class="card pratica-sem"><div class="mut">💛 Prática emocional da semana</div><p style="font-size:17px;font-weight:700;margin:6px 0 0">${esc(praticaDaSemana())}</p></div>` + medalhasHTML(H, SQ, totalPts));
   }
   // botão trocar no cartão Agora
   const ag = document.querySelector('.agora');
-  if (ag && $('#agComi')) ag.insertAdjacentHTML('beforeend', '<button class="s agora-s" id="agTrocar" style="margin-top:8px;width:100%">🔄 Não gostei, trocar prato</button>');
+  const refAg = D.REFEICOES.find((r) => ag && ag.textContent.includes(r.nome));
+  if (ag && $('#agComi') && !$('#agTrocar')) ag.insertAdjacentHTML('beforeend', `<button class="s agora-s" id="agTrocar" style="margin-top:8px;width:100%">🔄 Não gostei, trocar o prato ${refAg ? (refAg.key === 'ceia' ? 'da ' : 'do ') + refAg.nome.toLowerCase() : ''}</button>`);
   const tb = $('#agTrocar');
   if (tb) tb.onclick = async () => {
     const hoje = hojeISO(), H2 = H.itens.filter((i) => i.weekday === weekday(hoje) && i.receita);

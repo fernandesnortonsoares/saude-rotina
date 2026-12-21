@@ -1,8 +1,13 @@
 // Treinamento de uso do sistema. Atualize este arquivo sempre que o app mudar
 // e aumente a VERSAO para que todos vejam o aviso de novidades.
 window.AJUDA = {
-  VERSAO: '2.7 — 20/12/2026',
+  VERSAO: '2.8 — 21/12/2026',
   NOVIDADES: [
+    'Treino com ilustrações 3D novas em cada exercício, no lugar dos bonecos.',
+    'O botão da tela inicial mostra o nome da refeição (ex.: "Comi o almoço como planejado").',
+    'Os cards Líquidos, Sono e Dieta da tela inicial abrem direto o registro.',
+    'O botão "Não gostei, trocar o prato" aparece uma vez só.',
+    'O café da manhã voltou a mostrar a descrição.',
     'Versão 2.7: visual novo, mais limpo e profissional, com verde-petróleo como cor principal, letras mais legíveis e modo escuro automático.',
     'Ícone novo do app (anel de metas com o corredor ao nascer do sol) e ilustrações nas telas.',
     'Fotos de pessoas treinando no Início, no Treino e na tela de entrada, que mudam conforme o seu perfil e a hora do dia. Créditos em Mais → Cadastro e ajuda → Sobre as fotos.',

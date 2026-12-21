@@ -130,3 +130,8 @@ Paleta principal índigo e violeta com destaque coral (`--ac`, `--ac2`), fonte N
 ## Próximos passos (anotados)
 
 - [ ] Frases de motivação: reunir 1000 frases para exibir no app (por exemplo, uma por dia no painel de início). Ainda não iniciado.
+
+
+## Versão 2.8 (21/12/2026)
+- Ilustrações 3D (Canva) dos exercícios em `img/ex/`, ligadas em `v8.js` (`EX_IMG`); boneco de palito fica só de reserva.
+- Nome da refeição no botão da tela inicial; cards Líquidos/Sono/Dieta abrem o registro; botão de trocar prato único; descrição do café corrigida.

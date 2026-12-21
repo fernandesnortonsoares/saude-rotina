@@ -98,6 +98,12 @@ renderInicioV4 = async function () {
   const topo = document.querySelector('.ini-topo');
   if (topo && !document.querySelector('#app .banner')) topo.insertAdjacentHTML('beforebegin', bannerHTML(null, `${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}${nome ? ', ' + esc(nome) : ''}`, fmtDia(hojeISO())));
   const s = document.querySelector('.ini-saud'); if (s) s.textContent = 'Seu dia';
+  // cards de metas abrem o registro certo
+  const abrirEm = (achar) => { go('hoje'); let k = 0; const t = setInterval(() => { const el = achar(); if (el || ++k > 40) { clearInterval(t); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.style.outline = '3px solid var(--co)'; setTimeout(() => (el.style.outline = ''), 2000); } } }, 150); };
+  const cardTit = (txt) => () => [...document.querySelectorAll('#app .card')].find((c) => (c.querySelector('h2')?.textContent || '').startsWith(txt));
+  const mt = document.querySelectorAll('.meta-t');
+  const acoes = [() => abrirEm(() => $('#liqCard')), () => go('treino'), () => abrirEm(cardTit('Como foi o sono')), () => abrirEm(cardTit('Café da manhã'))];
+  mt.forEach((m, i) => { m.style.cursor = 'pointer'; m.setAttribute('role', 'button'); m.onclick = acoes[i]; });
 };
 const _treinoV6 = renderTreino;
 renderTreino = async function () {

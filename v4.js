@@ -82,7 +82,7 @@ function missoesDoDia(dia) {
 async function carregarHistorico(dias = 365) {
   const ini = addDias(hojeISO(), -dias);
   const [{ data: itens }, { data: ml }, { data: dl }] = await Promise.all([
-    sb.from('plan_items').select('id,weekday,meal,qtd,receita').eq('ativo', true),
+    sb.from('plan_items').select('id,weekday,meal,qtd,receita,alimento,unidade').eq('ativo', true),
     sb.from('meal_logs').select('dia,meal,plan_item_id,qtd').gte('dia', ini),
     sb.from('daily_logs').select('dia,categoria,dados').gte('dia', ini)
   ]);
@@ -204,7 +204,7 @@ async function renderInicioV4() {
   if (cfg.ajuda_versao !== window.AJUDA.VERSAO) h += `<div class="alert">${cfg.ajuda_versao ? 'O app foi atualizado. Veja as novidades.' : 'Primeira vez aqui? Veja como usar o app.'} <button class="s" data-go="ajuda">Abrir</button></div>`;
   if (!SQ.hojeOk && SQ.seq > 0 && hora >= 18) h += `<div class="alert danger">Sua sequência de ${SQ.seq} dias está em risco: faltam ${MIN_SEQ - A.pontos} pontos hoje.</div>`;
   h += prox ? `<div class="agora"><div class="agora-r">Agora</div><div class="agora-t">${esc(prox.nome)} às ${prox.hora}</div><div class="agora-p">${esc(pratos.join(', ') || 'Veja o seu plano')}</div>
-  <div class="row" style="margin-top:12px"><button class="b agora-b" id="agComi" style="flex:1">✔ Comi como planejado</button><button class="s agora-s" id="agFalar">🎙 Falar</button></div></div>`
+  <div class="row" style="margin-top:12px"><button class="b agora-b" id="agComi" style="flex:1">✔ Comi ${prox.key === 'ceia' ? 'a' : 'o'} ${esc(prox.nome.toLowerCase())} como planejado</button><button class="s agora-s" id="agFalar">🎙 Falar</button></div></div>`
     : `<div class="agora"><div class="agora-t">Todas as refeições de hoje registradas 👏</div></div>`;
   const tileM = (ic, t, v, ok, sub) => `<div class="meta-t ${ok ? 'ok' : ''}"><div class="mut">${ic} ${t}</div><div class="meta-v">${v}</div>${sub ? `<div class="mut" style="font-size:12px">${sub}</div>` : ''}</div>`;
   h += `<div class="metas">
