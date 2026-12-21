@@ -102,7 +102,7 @@ renderInicioV4 = async function () {
   const abrirEm = (achar) => { go('hoje'); let k = 0; const t = setInterval(() => { const el = achar(); if (el || ++k > 40) { clearInterval(t); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.style.outline = '3px solid var(--co)'; setTimeout(() => (el.style.outline = ''), 2000); } } }, 150); };
   const cardTit = (txt) => () => [...document.querySelectorAll('#app .card')].find((c) => (c.querySelector('h2')?.textContent || '').startsWith(txt));
   const mt = document.querySelectorAll('.meta-t');
-  const acoes = [() => abrirEm(() => $('#liqCard')), () => go('treino'), () => abrirEm(cardTit('Como foi o sono')), () => abrirEm(cardTit('Café da manhã'))];
+  const acoes = [() => abrirSecao('liquidos'), () => go('treino'), () => abrirSecao('sono'), () => abrirSecao('refeicoes')];
   mt.forEach((m, i) => { m.style.cursor = 'pointer'; m.setAttribute('role', 'button'); m.onclick = acoes[i]; });
 };
 const _treinoV6 = renderTreino;

@@ -29,3 +29,42 @@ renderTreino = async function (...a) {
   }
   return r;
 };
+
+// 2.10: cada registro na sua própria tela
+const SECOES = [
+  ['refeicoes', '🍽️', 'Refeições', 'o que comeu hoje'],
+  ['liquidos', '💧', 'Líquidos', 'água, sucos e outros'],
+  ['sono', '😴', 'Sono', 'como foi a noite'],
+  ['treino', '🏃', 'Treino', 'exercícios do dia'],
+  ['medidas', '⚖️', 'Medidas do corpo', 'peso, pressão, glicemia'],
+  ['voz', '🎤', 'Registro por voz', 'fale como foi o dia'],
+  ['rotina', '📖', 'Rotina e bem-estar', 'leitura, lazer, humor, hábitos'],
+];
+function abrirSecao(sec) { if (sec === 'treino') return go('treino'); S.secao = sec; go('reg'); }
+function renderRegistrar() {
+  S.secao = null;
+  $('#app').innerHTML = `<div class="card"><h2>Registrar</h2><p class="mut">Escolha o que quer registrar.</p></div><div class="grade-reg">${SECOES.map(([k, ic, t, d]) => `<button class="card reg-t" data-sec="${k}"><span class="reg-ic">${ic}</span><b>${t}</b><span class="mut">${d}</span></button>`).join('')}</div>`;
+  document.querySelectorAll('.reg-t').forEach((b) => (b.onclick = () => abrirSecao(b.dataset.sec)));
+}
+function secaoDoCard(c, k) {
+  if (k === 0) return 'todas';
+  if (c.classList.contains('voz')) return 'voz';
+  if (c.id === 'liqCard' || c.querySelector('#liqCard')) return 'liquidos';
+  const t = (c.querySelector('h2')?.textContent || '').trim();
+  if (t.startsWith('Como foi o sono')) return 'sono';
+  if (t.startsWith('Medidas')) return 'medidas';
+  if (t.startsWith('Treino')) return 'nenhuma';
+  if (c.classList.contains('alert') || c.querySelector('#ml_save') || t.startsWith('Fora de qualquer') || D.REFEICOES.some((r) => t.startsWith(r.nome))) return 'refeicoes';
+  return 'rotina';
+}
+function filtrarSecao() {
+  const sec = S.secao || 'refeicoes';
+  [...document.querySelectorAll('#app > .card, #app > .alert, #app > details')].forEach((c, k) => {
+    const s = secaoDoCard(c, k);
+    if (s !== 'todas' && s !== sec) c.style.display = 'none';
+  });
+  const nome = (SECOES.find((x) => x[0] === sec) || [])[2] || 'Registrar';
+  $('#app').insertAdjacentHTML('afterbegin', `<div class="row" style="margin-bottom:8px"><button class="s" id="voltarReg">◀ Registrar</button><b style="align-self:center">${nome}</b></div>`);
+  $('#voltarReg').onclick = () => go('hoje');
+  window.scrollTo(0, 0);
+}

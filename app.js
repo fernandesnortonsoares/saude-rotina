@@ -355,8 +355,8 @@ document.querySelectorAll('#nav button').forEach((b) => { b.innerHTML = svgIc(b.
 function go(t) {
   S.tab = t;
   const fixas = ['inicio', 'hoje', 'relatorio'];
-  document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === t || (b.dataset.t === 'mais' && !fixas.includes(t))));
-  const fn = { ajuda: renderAjuda, inicio: renderInicio, hoje: renderHoje, plano: renderPlano, avaliacao: renderAvaliacao, exames: renderExames, emocional: renderEmocionalV6, relatorio: renderRelatorio, admin: renderAdmin, receitas: renderReceitas, compras: renderCompras, nutrientes: renderNutrientes, medico: renderMedico, lembretes: renderLembretes, privacidade: renderPrivacidade, medidas: renderMedidas, mais: renderMais, treino: renderTreino, pesquisa: renderPesquisa, respirar: renderRespirar, creditos: renderCreditos }[t];
+  document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === (t === 'reg' ? 'hoje' : t) || (b.dataset.t === 'mais' && !fixas.includes(t === 'reg' ? 'hoje' : t))));
+  const fn = { ajuda: renderAjuda, inicio: renderInicio, hoje: renderRegistrar, reg: renderHoje, plano: renderPlano, avaliacao: renderAvaliacao, exames: renderExames, emocional: renderEmocionalV6, relatorio: renderRelatorio, admin: renderAdmin, receitas: renderReceitas, compras: renderCompras, nutrientes: renderNutrientes, medico: renderMedico, lembretes: renderLembretes, privacidade: renderPrivacidade, medidas: renderMedidas, mais: renderMais, treino: renderTreino, pesquisa: renderPesquisa, respirar: renderRespirar, creditos: renderCreditos }[t];
   Promise.resolve(fn()).then(() => {
     if (S.tab !== t || !TELAS_MAIS.includes(t) || $('#voltarMais')) return;
     $('#app').insertAdjacentHTML('afterbegin', voltarMaisHTML(t));
@@ -534,7 +534,7 @@ async function renderHoje() {
   <div style="margin-top:8px"><button class="b" id="h_save">Salvar</button></div>
   <p class="mut">Ajuda: CAPS AD (SUS), Alcoólicos Anônimos, Narcóticos Anônimos, Jogadores Anônimos, programa de tabagismo na unidade de saúde.</p></div>`;
 
-  $('#app').innerHTML = h;
+  $('#app').innerHTML = h; filtrarSecao();
 
   const cb = $('#campBtn'); if (cb) cb.onclick = renderPesquisa;
   const sbn = $('#semBtn'); if (sbn) sbn.onclick = renderSemanal;

@@ -1,8 +1,10 @@
 // Treinamento de uso do sistema. Atualize este arquivo sempre que o app mudar
 // e aumente a VERSAO para que todos vejam o aviso de novidades.
 window.AJUDA = {
-  VERSAO: '2.9 — 21/12/2026',
+  VERSAO: '2.10 — 21/12/2026',
   NOVIDADES: [
+    'Registrar agora abre um menu: Refeições, Líquidos, Sono, Treino, Medidas do corpo, Registro por voz e Rotina, cada um na sua própria tela.',
+    'Os cards Líquidos, Sono e Dieta da tela inicial abrem direto a tela de cada um.',
     'Em Meu plano, novo botão "Trocar pelo plano modelo": apaga o plano atual (com confirmação) e carrega o modelo com receitas e rodízio de 4 semanas. O que você já registrou continua guardado.',
     'Treino com ilustrações 3D novas em cada exercício, no lugar dos bonecos.',
     'O botão da tela inicial mostra o nome da refeição (ex.: "Comi o almoço como planejado").',

@@ -138,3 +138,7 @@ Paleta principal índigo e violeta com destaque coral (`--ac`, `--ac2`), fonte N
 
 ## Versão 2.9 (21/12/2026)
 - Botão "Trocar pelo plano modelo" em Meu plano (apaga os itens do plano com confirmação e chama `carregarModelo`; registros de refeições são mantidos).
+
+## Versão 2.10 (21/12/2026)
+- Aba Registrar virou menu (`renderRegistrar` em v8.js). Cada seção abre em tela própria via `abrirSecao(sec)` → rota `reg`, que reaproveita `renderHoje` e mostra só a seção (`filtrarSecao`).
+- Cards da tela inicial chamam `abrirSecao`.
