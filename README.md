@@ -158,3 +158,6 @@ Paleta principal índigo e violeta com destaque coral (`--ac`, `--ac2`), fonte N
 ## Versão 2.14 (21/12/2026)
 - Avaliação da troca (`mostrarAvaliacaoTroca` em v8.js): compara o item planejado (receita ou tabela) com o substituto (ALIMENTOS + `ALIM_TROCA`, valores aproximados TACO), sinais verde/amarelo/vermelho e dicas para as próximas refeições; aviso do médico só para quem informou condição de saúde.
 - "Troquei por outro" pede "No lugar de" e grava a troca ligada ao item do plano.
+
+## Versão 2.15 (21/12/2026)
+- Líquidos: novos tipos `suco_pouco` e `suco_acucar` (contam na meta) com alerta de glicose para quem tem diabetes.

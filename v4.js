@@ -5,11 +5,11 @@
 // ---------- LÍQUIDOS ----------
 const META_ML = 2500;
 const BEBIDAS = [
-  ['agua', '💧', 'Água', true], ['suco', '🍋', 'Suco sem açúcar', true], ['cha', '🍵', 'Chá', true], ['leite', '🥛', 'Leite', true],
+  ['agua', '💧', 'Água', true], ['suco', '🍋', 'Suco sem açúcar', true], ['suco_pouco', '🍊', 'Suco com pouco açúcar', true], ['suco_acucar', '🧃', 'Suco com açúcar', true], ['cha', '🍵', 'Chá', true], ['leite', '🥛', 'Leite', true],
   ['zero', '🫧', 'H2OH ou zero', true], ['sopa', '🍲', 'Sopa', true], ['refri', '🥤', 'Refrigerante comum', false], ['alcool', '🍺', 'Bebida alcoólica', false], ['outro', '🧃', 'Outro', true]
 ];
 const TAMANHOS = [[250, 'Copo 250 ml'], [350, 'Copo grande 350 ml'], [500, 'Garrafinha 500 ml']];
-const COR_BEB = { agua: '#3b82f6', suco: '#f59e0b', cha: '#84cc16', leite: '#a3a3a3', zero: '#06b6d4', sopa: '#ef4444', outro: '#8b5cf6' };
+const COR_BEB = { agua: '#3b82f6', suco: '#f59e0b', suco_pouco: '#fb923c', suco_acucar: '#ea580c', cha: '#84cc16', leite: '#a3a3a3', zero: '#06b6d4', sopa: '#ef4444', outro: '#8b5cf6' };
 function resumoLiquidos(liq, agua, sopaAuto) {
   const it = [...(liq?.itens || [])];
   if (!it.length && agua?.copos) it.push(['agua', agua.copos * 250, '']); // registros antigos
@@ -44,7 +44,10 @@ async function liquidosCardHTML(dia) {
   const r = resumoLiquidos(liq, agua, sopa);
   const barra = Object.entries(r.por).filter(([t]) => COR_BEB[t]).map(([t, ml]) => `<i style="width:${Math.min(100, (ml / META_ML) * 100)}%;background:${COR_BEB[t]}" title="${t}"></i>`).join('');
   const al = [];
-  if ((r.por.suco || 0) > 500) al.push('Mais de 2 copos de suco hoje. Mesmo sem açúcar, a fruta tem açúcar natural: prefira água por causa da glicose.');
+  if ((r.por.suco || 0) + (r.por.suco_pouco || 0) + (r.por.suco_acucar || 0) > 500) al.push('Mais de 2 copos de suco hoje. Mesmo sem açúcar, a fruta tem açúcar natural: prefira água por causa da glicose.');
+  const diabL = (() => { try { return restricoes().acucar; } catch (e) { return false; } })();
+  if (r.por.suco_acucar) al.push(diabL ? 'Suco com açúcar sobe a glicose rápido. Prefira suco sem açúcar ou a fruta inteira, e acompanhe com proteína.' : 'Suco com açúcar tem bastante açúcar. Prefira sem açúcar ou a fruta inteira.');
+  else if (r.por.suco_pouco && diabL) al.push('Mesmo com pouco açúcar, o suco sobe a glicose. Se puder, tome junto com a refeição e prefira sem açúcar da próxima vez.');
   if (r.por.refri) al.push('Refrigerante comum tem muito açúcar e não conta na meta. Troque por água ou H2OH.');
   if (r.por.alcool) al.push('Bebida alcoólica não conta na meta, atrapalha o sono e a glicose. Se usa remédio para diabetes, converse com o médico sobre álcool.');
   return `<div class="card" id="liqCard"><h2>Líquidos: ${fmtN(r.total / 1000)} de ${fmtN(META_ML / 1000)} L</h2>
