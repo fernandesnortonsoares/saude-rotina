@@ -1,8 +1,9 @@
 // Treinamento de uso do sistema. Atualize este arquivo sempre que o app mudar
 // e aumente a VERSAO para que todos vejam o aviso de novidades.
 window.AJUDA = {
-  VERSAO: '2.8 — 21/12/2026',
+  VERSAO: '2.9 — 21/12/2026',
   NOVIDADES: [
+    'Em Meu plano, novo botão "Trocar pelo plano modelo": apaga o plano atual (com confirmação) e carrega o modelo com receitas e rodízio de 4 semanas. O que você já registrou continua guardado.',
     'Treino com ilustrações 3D novas em cada exercício, no lugar dos bonecos.',
     'O botão da tela inicial mostra o nome da refeição (ex.: "Comi o almoço como planejado").',
     'Os cards Líquidos, Sono e Dieta da tela inicial abrem direto o registro.',

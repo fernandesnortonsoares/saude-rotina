@@ -135,3 +135,6 @@ Paleta principal índigo e violeta com destaque coral (`--ac`, `--ac2`), fonte N
 ## Versão 2.8 (21/12/2026)
 - Ilustrações 3D (Canva) dos exercícios em `img/ex/`, ligadas em `v8.js` (`EX_IMG`); boneco de palito fica só de reserva.
 - Nome da refeição no botão da tela inicial; cards Líquidos/Sono/Dieta abrem o registro; botão de trocar prato único; descrição do café corrigida.
+
+## Versão 2.9 (21/12/2026)
+- Botão "Trocar pelo plano modelo" em Meu plano (apaga os itens do plano com confirmação e chama `carregarModelo`; registros de refeições são mantidos).

@@ -612,7 +612,7 @@ async function renderPlano() {
     h += '</div>';
   }
   h += `<div class="card"><h2>Seu plano semanal</h2>
-  ${!itens || !itens.length ? `<p>Seu plano está vazio.</p><button class="b" id="p_modelo">Carregar plano modelo com receitas e rodízio de 4 semanas</button>` : '<p class="mut">Toque em um dia para ver e editar.</p>'}</div>`;
+  ${!itens || !itens.length ? `<p>Seu plano está vazio.</p><button class="b" id="p_modelo">Carregar plano modelo com receitas e rodízio de 4 semanas</button>` : '<p class="mut">Toque em um dia para ver e editar.</p><button class="s" id="p_trocaModelo">🔄 Trocar pelo plano modelo (receitas e rodízio)</button>'}</div>`;
   for (const wd of [1, 2, 3, 4, 5, 6, 0]) {
     const its = (itens || []).filter((i) => i.weekday === wd);
     h += `<details class="card"><summary><b>${D.DIAS[wd]}</b> <span class="mut">(${its.length} itens)</span></summary>`;
@@ -628,6 +628,12 @@ async function renderPlano() {
   h += `<div class="card row"><button class="s" data-go2="lembretes">🔔 Lembretes</button><button class="s" data-go2="privacidade">🔒 Privacidade e meus dados</button><button class="s" id="sair">Sair da conta</button></div>`;
   $('#app').innerHTML = h;
   const pm = $('#p_modelo'); if (pm) pm.onclick = carregarModelo;
+  const ptm = $('#p_trocaModelo'); if (ptm) ptm.onclick = async () => {
+    if (!confirm('Trocar pelo plano modelo?\n\nTodos os itens do seu plano atual serão apagados e o plano modelo, com receitas e rodízio de 4 semanas, será carregado. Os registros do que você já comeu não são apagados.')) return;
+    const { error } = await sb.from('plan_items').delete().eq('user_id', S.user.id);
+    if (error) return err(error);
+    await carregarModelo();
+  };
   document.querySelectorAll('[data-go2]').forEach((b) => (b.onclick = () => go(b.dataset.go2)));
   ligarJejum();
   $('#sair').onclick = () => sb.auth.signOut();
