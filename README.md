@@ -164,3 +164,8 @@ Paleta principal índigo e violeta com destaque coral (`--ac`, `--ac2`), fonte N
 
 ## Versão 2.16 (21/12/2026)
 - Líquidos: suco pede a fruta (`SUCOS` em v4.js, açúcar natural aproximado por 100 ml) e grava `[tipo, ml, hora, fruta]`; açúcar do dia = fruta + adoçado (`ACUCAR_ADD`), com alerta acima de 25 g (diabetes) ou 50 g.
+
+## Versão 2.17 (30/12/2026) — avisos e balanços
+- Diagnóstico: nenhum aparelho cadastrado em `push_subscriptions` e a chamada do pg_cron à função `lembretes` estourava o limite de 5 s (`net._http_response.timed_out`). O job passa a usar `timeout_milliseconds := 60000`.
+- Função `lembretes` (v6): conta os novos sucos; cobrança 1 h depois de refeição planejada sem registro (`cob<meal>`), balanço do dia às 21:00, balanço semanal no domingo 20:30 (antes segunda 08:00); aviso de teste quando chamada pelo próprio usuário (JWT); grava `profiles.push_ok_em` / `push_erro` / `push_erro_em`; respeita `status` do cadastro.
+- App (`v9.js`): alerta de avisos desligados, cartão "Faltou anotar" (tipo `pulou` em `meal_logs`), balanço do dia (nutrientes x `metasNutrientes`), atalhos de líquidos, balanço da semana no Relatório (`renderRelatorioV9`), coluna de avisos na Administração. `?ir=` aceita as seções do Registrar.

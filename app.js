@@ -354,7 +354,7 @@ function go(t) {
   S.tab = t;
   const fixas = ['inicio', 'hoje', 'relatorio'];
   document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === (t === 'reg' ? 'hoje' : t) || (b.dataset.t === 'mais' && !fixas.includes(t === 'reg' ? 'hoje' : t))));
-  const fn = { ajuda: renderAjuda, inicio: renderInicio, hoje: renderRegistrar, reg: renderHoje, plano: renderPlano, avaliacao: renderAvaliacao, exames: renderExames, emocional: renderEmocionalV6, relatorio: renderRelatorio, admin: renderAdmin, receitas: renderReceitas, compras: renderCompras, nutrientes: renderNutrientes, medico: renderMedico, lembretes: renderLembretes, privacidade: renderPrivacidade, medidas: renderMedidas, mais: renderMais, treino: renderTreino, pesquisa: renderPesquisa, respirar: renderRespirar, creditos: renderCreditos }[t];
+  const fn = { ajuda: renderAjuda, inicio: renderInicio, hoje: renderRegistrar, reg: renderHoje, plano: renderPlano, avaliacao: renderAvaliacao, exames: renderExames, emocional: renderEmocionalV6, relatorio: renderRelatorioV9, admin: renderAdmin, receitas: renderReceitas, compras: renderCompras, nutrientes: renderNutrientes, medico: renderMedico, lembretes: renderLembretes, privacidade: renderPrivacidade, medidas: renderMedidas, mais: renderMais, treino: renderTreino, pesquisa: renderPesquisa, respirar: renderRespirar, creditos: renderCreditos }[t];
   Promise.resolve(fn()).then(() => {
     if (S.tab !== t || !TELAS_MAIS.includes(t) || $('#voltarMais')) return;
     $('#app').insertAdjacentHTML('afterbegin', voltarMaisHTML(t));
@@ -479,7 +479,7 @@ async function renderHoje() {
       <input type="number" step="any" inputmode="decimal" class="ml" data-id="${i.id}" data-meal="${r.key}" data-nome="${esc(nome)}" data-un="${esc(un)}" data-plan="${plan ?? ''}" placeholder="comi" value="${l ? l.qtd ?? '' : ''}">
       <span class="mut">${esc(un)}</span>${l ? `<button class="s del" data-id="${l.id}" aria-label="Desmarcar">✕</button>` : ''}</div>`;
     });
-    extras.forEach((l) => { h += `<div class="it"><div>${esc(l.alimento)}<div class="plan">${l.tipo === 'troca' ? 'Troca' : 'Fora do plano'}</div></div><div>${l.qtd ?? ''} ${esc(l.unidade || '')}</div><button class="s del" data-id="${l.id}" aria-label="Apagar">✕</button></div>`; });
+    extras.forEach((l) => { h += `<div class="it"><div>${esc(l.alimento)}<div class="plan">${l.tipo === 'troca' ? 'Troca' : l.tipo === 'pulou' ? 'Pulei esta refeição' : 'Fora do plano'}</div></div><div>${l.qtd ?? ''} ${esc(l.unidade || '')}</div><button class="s del" data-id="${l.id}" aria-label="Apagar">✕</button></div>`; });
     h += `<div class="row" style="margin-top:8px"><button class="b comi" data-meal="${r.key}">✔ Comi como planejado</button><button class="s addx" data-meal="${r.key}" data-tipo="troca">Troquei por outro</button><button class="s addx" data-meal="${r.key}" data-tipo="extra">Adicionar fora do plano</button>${(logs || []).some((l) => l.meal === r.key) ? `<button class="s desm" data-meal="${r.key}">Desmarcar tudo</button>` : ''}</div></div>`;
   }
   h += `<div class="card"><h2>Fora de qualquer refeição</h2><button class="s addx" data-meal="avulso" data-tipo="extra">Adicionar o que comi</button>

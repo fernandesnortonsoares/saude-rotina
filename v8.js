@@ -170,6 +170,7 @@ function adminUsuariosHTML(us) {
       : `<button class="s adm_st" data-id="${u.id}" data-st="ativo">${u.status === 'recusado' ? 'Aprovar' : 'Desbloquear'}</button>`;
     return `<div class="it" style="grid-template-columns:1fr;border-bottom:1px solid #eee;padding:8px 0"><div><b>${cor} ${esc(u.nome || u.email || 'Pessoa')}</b> <span class="mut">· ${nome}${vencido(u) ? ' · <b style="color:var(--dtx)">prazo vencido</b>' : ''}</span>
       <div class="mut">${esc(u.email || '')}${cpf ? ' · CPF ' + cpf : ''}${u.cidade ? ' · ' + esc(u.cidade) : ''}${u.whatsapp ? ' · ' + esc(u.whatsapp) : ''}</div>
+      <div class="mut">Avisos: ${!u.aparelhos ? '🔕 desligados (nenhum aparelho)' : u.push_erro && (!u.push_ok_em || new Date(u.push_erro_em) > new Date(u.push_ok_em)) ? `⚠️ erro: ${esc(u.push_erro)}` : `🔔 ligados em ${u.aparelhos} aparelho${u.aparelhos > 1 ? 's' : ''}${u.push_ok_em ? ' · último enviado ' + dBr(u.push_ok_em) : ''}`}</div>
       <div class="mut">${u.status === 'ativo' ? `Liberado até ${dBr(u.valid_until)} · ${uso} · ${u.dias_7}/7 dias na semana` : u.status === 'pendente' ? `Cadastrou em ${dBr(u.criado)}` : `Desde ${dBr(u.status_em)}`}</div>
       <div class="row" style="margin-top:6px;flex-wrap:wrap;gap:6px">${bt}</div></div></div>`;
   };

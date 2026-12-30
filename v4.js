@@ -98,7 +98,7 @@ async function carregarHistorico(dias = 365) {
   const ini = addDias(hojeISO(), -dias);
   const [{ data: itens }, { data: ml }, { data: dl }] = await Promise.all([
     sb.from('plan_items').select('id,weekday,meal,qtd,receita,alimento,unidade').eq('ativo', true),
-    sb.from('meal_logs').select('dia,meal,plan_item_id,qtd').gte('dia', ini),
+    sb.from('meal_logs').select('dia,meal,plan_item_id,qtd,tipo,alimento').gte('dia', ini),
     sb.from('daily_logs').select('dia,categoria,dados').gte('dia', ini)
   ]);
   const porDia = {};
@@ -252,7 +252,7 @@ async function renderInicioV4() {
 // atalho vindo da notificação "Bebi 1 copo"
 async function tratarAtalhoBeber() {
   const u = new URL(location.href), ml = Number(u.searchParams.get('beber')), ir = u.searchParams.get('ir');
-  if (ir) { history.replaceState(null, '', location.pathname); setTimeout(() => go(ir), 900); return; }
+  if (ir) { history.replaceState(null, '', location.pathname); setTimeout(() => (typeof SECOES !== 'undefined' && SECOES.some((x) => x[0] === ir) ? abrirSecao(ir) : go(ir)), 900); return; }
   if (!ml) return;
   history.replaceState(null, '', location.pathname);
   try { await adicionarLiquido(hojeISO(), 'agua', ml); toast('1 copo de água registrado 💧'); } catch (e) { err(e); }

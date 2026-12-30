@@ -258,18 +258,26 @@ async function renderMedico() {
 
 // ---------- LEMBRETES (notificações) ----------
 const b64 = (s) => { const p = '='.repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map((c) => c.charCodeAt(0))); };
+async function avisoTeste() {
+  try {
+    const { data: ses } = await sb.auth.getSession();
+    const r = await fetch(SB_URL + '/functions/v1/lembretes', { method: 'POST', headers: { Authorization: 'Bearer ' + ses.session.access_token, apikey: SB_KEY, 'Content-Type': 'application/json' }, body: '{}' });
+    const j = await r.json();
+    toast(j.ok ? 'Aviso de teste enviado. Ele deve aparecer em alguns segundos.' : 'O aviso de teste não chegou ao aparelho. Desligue e ative de novo.');
+  } catch (e) { toast('Não consegui enviar o aviso de teste agora.'); }
+}
 async function renderLembretes() {
   const suporta = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   const reg = suporta ? await navigator.serviceWorker.register('sw.js') : null;
   const sub = reg ? await reg.pushManager.getSubscription() : null;
-  let prefs = { refeicoes: true, agua: true, parado: true, semanal: true, levantar: false, levantar_min: 60, caminhar: false, respirar: false };
-  if (sub) { const { data } = await sb.from('push_subscriptions').select('prefs').eq('endpoint', sub.endpoint).maybeSingle(); if (data) prefs = data.prefs; }
-  const P = [['refeicoes', 'Hora de cada refeição (06:30, 12:30, 15:30, 19:00, 21:00)'], ['agua', 'Água a cada 1h30 (06:00 às 19:30), só se estiver atrasado'], ['levantar', 'Pausa ativa para levantar da cadeira (dias úteis, 9h às 17h)'], ['caminhar', 'Caminhada leve de 10 minutos depois do almoço e do jantar'], ['respirar', 'Respiração guiada antes de dormir (21:30)'], ['parado', 'Aviso quando ficar 3 dias sem registrar (9h)'], ['semanal', 'Relatório da semana pronto (segunda, 8h)']];
+  let prefs = { refeicoes: true, agua: true, cobrar: true, balanco: true, parado: true, semanal: true, levantar: false, levantar_min: 60, caminhar: false, respirar: false };
+  if (sub) { const { data } = await sb.from('push_subscriptions').select('prefs').eq('endpoint', sub.endpoint).maybeSingle(); if (data) prefs = { cobrar: true, balanco: true, ...data.prefs }; }
+  const P = [['refeicoes', 'Hora de cada refeição (06:30, 12:30, 15:30, 19:00, 21:00)'], ['cobrar', 'Cobrar 1 hora depois quando a refeição não foi anotada'], ['balanco', 'Balanço do dia às 21:00 e da semana no domingo às 20:30'], ['agua', 'Água a cada 1h30 (06:00 às 19:30), só se estiver atrasado'], ['levantar', 'Pausa ativa para levantar da cadeira (dias úteis, 9h às 17h)'], ['caminhar', 'Caminhada leve de 10 minutos depois do almoço e do jantar'], ['respirar', 'Respiração guiada antes de dormir (21:30)'], ['parado', 'Aviso quando ficar 3 dias sem registrar (9h)'], ['semanal', 'Relatório da semana pronto (segunda, 8h)']];
   let h = `<div class="card"><h2>🔔 Lembretes no celular</h2>`;
   if (!suporta) h += `<div class="alert">Este navegador não aceita notificações. No iPhone, primeiro instale o app: Safari → Compartilhar → Adicionar à Tela de Início, e abra pelo ícone.</div>`;
   else h += `<p>Situação: <b>${sub ? 'ativados neste aparelho' : 'desligados neste aparelho'}</b></p>
   ${P.map(([k, t]) => `<label class="opts" style="display:flex;gap:8px;margin:6px 0"><input type="checkbox" class="lp" data-k="${k}" ${prefs[k] ? 'checked' : ''}> ${t}</label>`).join('')}
-  <div class="row" style="margin-top:8px">${sub ? '<button class="b" id="l_salvar">Salvar escolhas</button><button class="s" id="l_off">Desligar neste aparelho</button>' : '<button class="b" id="l_on">Ativar lembretes</button>'}</div>
+  <div class="row" style="margin-top:8px">${sub ? '<button class="b" id="l_salvar">Salvar escolhas</button><button class="s" id="l_teste">Enviar aviso de teste</button><button class="s" id="l_off">Desligar neste aparelho</button>' : '<button class="b" id="l_on">Ativar lembretes</button>'}</div>
   <p class="mut">Cada aparelho (celular, computador) precisa ser ativado separado. No iPhone, só funciona com o app instalado na Tela de Início.</p>`;
   h += `<p class="mut">Lembretes por e-mail ainda não estão ligados: dependem de uma conta num serviço de envio de e-mails.</p></div>`;
   $('#app').innerHTML = h;
@@ -280,9 +288,10 @@ async function renderLembretes() {
       if ((await Notification.requestPermission()) !== 'granted') return toast('Permissão negada. Libere as notificações nas configurações do navegador.');
       const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(VAPID_PUBLIC) });
       const { error } = await sb.from('push_subscriptions').upsert({ user_id: S.user.id, endpoint: s.endpoint, dados: s.toJSON(), prefs: lerPrefs() }, { onConflict: 'endpoint' });
-      if (error) throw error; toast('Lembretes ativados'); renderLembretes();
+      if (error) throw error; toast('Lembretes ativados'); await avisoTeste(); renderLembretes();
     } catch (e) { err(e); }
   };
+  const lt = $('#l_teste'); if (lt) lt.onclick = avisoTeste;
   const sv = $('#l_salvar'); if (sv) sv.onclick = async () => { const { error } = await sb.from('push_subscriptions').update({ prefs: lerPrefs() }).eq('endpoint', sub.endpoint); if (error) return err(error); toast('Escolhas salvas'); };
   const off = $('#l_off'); if (off) off.onclick = async () => { await sb.from('push_subscriptions').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe(); toast('Lembretes desligados'); renderLembretes(); };
 }

@@ -1,8 +1,14 @@
 // Treinamento de uso do sistema. Atualize este arquivo sempre que o app mudar
 // e aumente a VERSAO para que todos vejam o aviso de novidades.
 window.AJUDA = {
-  VERSAO: '2.16 — 21/12/2026',
+  VERSAO: '2.17 — 30/12/2026',
   NOVIDADES: [
+    'Tela inicial: alerta quando os avisos estão desligados no aparelho, com o botão "Ligar avisos" e um aviso de teste para conferir.',
+    'Cartão "Faltou anotar": as refeições dos últimos 7 dias sem registro, com "Comi como planejado", "Pulei" ou "Anotar diferente".',
+    'Balanço de hoje na tela inicial: situação de cada refeição, proteína, calorias, carboidrato, gordura, sal, líquidos e o que melhorar.',
+    'Atalhos "Bebi agora" com as 3 bebidas que você mais usa, num toque só.',
+    'Avisos novos: cobrança 1 hora depois da refeição não anotada, balanço do dia às 21:00 e balanço da semana no domingo às 20:30.',
+    'Relatório: balanço da semana com quadro colorido das refeições, comparação com a semana anterior e metas.',
     'Suco: escolha também a fruta. O app calcula o açúcar aproximado dos sucos do dia e avisa quando passar do recomendado.',
     'Líquidos: agora dá para anotar suco sem açúcar, com pouco açúcar ou com açúcar.',
     'Depois de uma troca, o app mostra como ela mexeu no seu dia (proteína, carboidrato, calorias, gordura e sal) e como equilibrar nas próximas refeições.',
