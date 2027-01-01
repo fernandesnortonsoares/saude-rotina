@@ -3,6 +3,13 @@
 window.AJUDA = {
   VERSAO: '2.18 — 01/01/2027',
   NOVIDADES: [
+    'Conheça o Broto, seu mascote: ele avisa o que falta no dia e comemora com você.',
+    'Liga da semana (Bronze, Prata, Ouro e Diamante), só com os seus pontos: você compete com você mesmo.',
+    'Baú do dia: abre quando você fecha o dia e traz uma receita surpresa, uma dica ou uma proteção da sequência.',
+    'Lição do dia: 1 minuto de leitura e 1 pergunta.',
+    'Cartões para aprender: bom, melhor, o melhor; 5 saladas da semana; troca que segura o açúcar; cru x pronto; 3 jeitos de temperar; ordem do prato; regra dos 80%.',
+    'Receitas novas: 6 jeitos de couve-flor, saladas com fruta, saladas sem alface e vitaminas sem açúcar. Cada receita mostra 3 jeitos de temperar e quanto o alimento cru rende pronto.',
+    'Lista de compras com dicas para conservar os alimentos.',
     'Começo rápido: quem chega responde só 8 perguntas e o plano já sai pronto. As outras aparecem aos poucos, 2 por dia, na tela inicial.',
     'Responda pelo próprio aviso: "Comi como planejado" ou "Pulei", sem abrir o app.',
     'Botão "Fechar o dia em 30 segundos": refeições, sono, treino e água numa tela só.',

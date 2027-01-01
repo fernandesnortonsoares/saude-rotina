@@ -180,3 +180,8 @@ Paleta principal índigo e violeta com destaque coral (`--ac`, `--ac2`), fonte N
 - `v11.js`: avaliação curta de 8 passos quando não há avaliação (cria o plano modelo se vazio); perguntas restantes 2 por dia (`config.perg_puladas`); `renderFecharDia`; primeira semana guiada (`config.inicio_em`); dia puxado (`config.puxado[dia]`, garante `MIN_SEQ` com 2 refeições ou 1 L); `renderMotivo` com ajustes; ações vindas do aviso `?acao=comi|pulei&meal=&dia=` e `?ir=fechar|motivo`.
 - `sw.js`: botões do aviso abrem a URL de `data.acoes[action]`.
 - Função `lembretes` (no repositório, publicar junto): horários deslocados pela hora de acordar (`answers.acorda`), botões Comi/Pulei nos avisos de refeição e cobrança, "Fechar o dia" no balanço, volta em 3/7/14 dias, limite `prefs.max_avisos`.
+
+## Fase 3 e conteúdo das imagens estudadas — parte da versão 2.18
+- `v12.js`: alimentos novos (couve-flor, aveia, kiwi, melancia, abacaxi, cacau), receitas novas (couve-flor, saladas com fruta e sem alface, vitaminas), `TEMPEROS` (3 jeitos por alimento), `RENDE` (cru x pronto), `CONSERVA` (dicas na lista de compras), aviso de pouca proteína em vitaminas.
+- Cartões desenhados no app (`CARTOES`, tela `renderCartoes`, atalho em Mais e no Início).
+- Fase 3: mascote Broto (`brotoFala`), liga semanal comparando só os pontos da própria pessoa (`LIGAS`), baú do dia ao fechar o dia (`config.bau`), lição do dia (`LICOES`, `config.licao_feita`). A proteção da sequência já existia (dias de folga).
