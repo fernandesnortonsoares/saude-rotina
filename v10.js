@@ -216,10 +216,13 @@ document.addEventListener('change', async (e) => {
 });
 
 // ---------- PREÇO MÉDIO APROXIMADO (R$, por kg ou unidade de compra; a pessoa pode trocar pelo seu) ----------
-const PRECO_MEDIO = { ovo: 0.9, bacon: 45, lombo: 30, peito: 24, sobrecoxa: 16, figado: 22, tilapia: 55, sardinha: 7, atum: 11, palmito: 14, milho: 6, leite: 5.5, iogurte: 4.5, minas: 45, parmesao: 90, requeijao: 10, cottage: 12,
+const PRECO_MEDIO = { ovo: 18, bacon: 45, lombo: 30, peito: 24, sobrecoxa: 16, figado: 22, tilapia: 55, sardinha: 7, atum: 11, palmito: 14, milho: 6, leite: 5.5, iogurte: 4.5, minas: 45, parmesao: 90, requeijao: 10, cottage: 12,
   mamao: 8, morango: 12, banana: 7, laranja: 5, maca: 10, pera: 14, goiaba: 10, tangerina: 7, abacate: 9, manga: 7, limao: 6, alface: 4, rucula: 4, repolho: 5, couve: 4, espinafre: 5, brocolis: 8, vagem: 14, chuchu: 5, abobrinha: 7,
   cenoura: 6, tomate: 8, pepino: 6, beterraba: 6, pimentao: 12, cebola: 6, alho: 35, salsa: 3, cogumelo: 50, abobora: 5, batata_doce: 7, batata: 6, mandioquinha: 14, mandioca: 7, inhame: 9, fuba: 6, azeite: 55, castanha: 120, noz: 110,
   chia: 60, sem_abobora: 90, camomila: 4, canela: 80, grao: 18, lentilha: 14, molho_tomate: 12, berinjela: 7, gengibre: 20 };
+// preço da unidade de compra: o que a pessoa informou (por kg ou por unidade) ou o médio convertido pelo peso da unidade
+const precoCompra = (a) => { const cfg = window.S?.profile?.config || {}, A = ALIMENTOS[a] || {}; if (Number(cfg.precos?.[a])) return Number(cfg.precos[a]); const kg = PRECO_MEDIO[a] || 0; return A.un === 'kg' ? kg : (kg * (A.gun || 0)) / 1000; };
+const custoGramas = (a, g) => { const A = ALIMENTOS[a] || {}; const pu = precoCompra(a); return A.un === 'kg' ? (pu * g) / 1000 : A.gun ? (pu * g) / A.gun : 0; };
 const ESTACAO = { 1: ['manga', 'goiaba', 'abacate', 'pepino', 'abobrinha'], 2: ['manga', 'goiaba', 'abacate', 'pepino'], 3: ['goiaba', 'banana', 'abobora', 'chuchu'], 4: ['banana', 'abacate', 'mandioca', 'inhame'], 5: ['tangerina', 'laranja', 'mandioca', 'inhame'], 6: ['tangerina', 'laranja', 'morango', 'mandioquinha'], 7: ['tangerina', 'morango', 'laranja', 'brocolis'], 8: ['morango', 'laranja', 'brocolis', 'couve'], 9: ['morango', 'mamao', 'repolho', 'cenoura'], 10: ['mamao', 'manga', 'tomate', 'vagem'], 11: ['manga', 'mamao', 'tomate', 'pepino'], 12: ['manga', 'pera', 'pepino', 'abobrinha'] };
 
 // ---------- TELA DA RECEITA ----------
@@ -228,7 +231,7 @@ receitaHTML = function (rk, porcoes) {
   const r = RECEITAS[rk]; if (!r) return '';
   const cfg = S.profile?.config || {}, p = porcoes || Number(cfg.pessoas) || 1, fator = typeof fatorPorcao === 'function' ? fatorPorcao() : 1;
   const precos = cfg.precos || {}, al = (a) => ALIMENTOS[a] || { nome: a, un: 'kg', gun: 1000 };
-  const custo = r.ing.reduce((s, [a, g]) => { const pr = Number(precos[a]) || PRECO_MEDIO[a] || 0, A = al(a); return s + (A.un === 'kg' ? (pr * g) / 1000 : (pr * g) / (A.gun || 1)); }, 0) * p * fator;
+  const custo = r.ing.reduce((s, [a, g]) => s + custoGramas(a, g), 0) * p * fator;
   const dif = r.modo.length <= 2 && r.tempo <= 15 ? 'Fácil' : r.tempo <= 30 ? 'Média' : 'Elaborada';
   const fav = (cfg.fav || []).includes(rk), nota = (cfg.notas || {})[rk] || 0;
   const grupo = Object.keys(GRUPOS).find((g) => GRUPOS[g].v.includes(rk)), fixo = grupo && (cfg.fixos || {})[grupo] === rk;
@@ -238,7 +241,7 @@ receitaHTML = function (rk, porcoes) {
     <div class="row" style="align-items:center;justify-content:space-between"><b>Ingredientes (crus)</b><span>Porções: <button class="s recMenos" style="padding:2px 10px">−</button> <b class="recP">${p}</b> <button class="s recMais" style="padding:2px 10px">+</button></span></div>
     <ul>${r.ing.map(([a, g]) => { const q = Math.round(g * p * fator), A = al(a); return `<li>${esc(A.nome)} — ${q >= 1000 ? fmtN(q / 1000) + ' kg' : q + ' g'}${A.un === 'un' ? ` (${fmtN(q / A.gun)} un)` : ''}</li>`; }).join('')}<li>Sal: só uma pitada; prefira alho, cebola e ervas.</li></ul>
     <b>Modo de preparo</b><ol>${r.modo.map((m) => `<li>${esc(m)}</li>`).join('')}</ol>
-    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="b recCoz">▶ Modo cozinhar</button><button class="s recFav">${fav ? '♥ Favorito' : '♡ Favoritar'}</button>${grupo ? `<button class="s recFix">${fixo ? '📌 Fixado' : '📌 Fixar (1x por semana)'}</button>` : ''}<button class="s recNao">🚫 Não quero mais ver</button></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="b recCoz">▶ Modo cozinhar</button><button class="s recFav">${fav ? '♥ Favorito' : '♡ Favoritar'}</button>${grupo ? `<button class="s recFix">${fixo ? '📌 Fixado' : '📌 Fixar (1x por semana)'}</button>` : ''}</div>
     <div style="margin-top:6px">Nota: ${[1, 2, 3, 4, 5].map((n) => `<button class="s recNota" data-n="${n}" style="padding:2px 6px;border:none;background:none;font-size:20px;color:${n <= nota ? '#E8833A' : '#ccc'}">★</button>`).join('')}</div></div>`;
 };
 document.addEventListener('click', async (e) => {
@@ -250,7 +253,6 @@ document.addEventListener('click', async (e) => {
   if (e.target.closest('.recCoz')) return modoCozinhar(rk);
   if (e.target.closest('.recFav')) { const f = new Set(cfg.fav || []); f.has(rk) ? f.delete(rk) : f.add(rk); await saveConfig({ fav: [...f] }); return redesenha(Number(box.querySelector('.recP').textContent)); }
   if (e.target.closest('.recFix')) { const g = Object.keys(GRUPOS).find((x) => GRUPOS[x].v.includes(rk)), fx = { ...(cfg.fixos || {}) }; fx[g] === rk ? delete fx[g] : (fx[g] = rk); await saveConfig({ fixos: fx }); return redesenha(Number(box.querySelector('.recP').textContent)); }
-  if (e.target.closest('.recNao')) { if (!confirm('Tirar este prato do seu cardápio? Dá para voltar depois em Receitas.')) return; await saveConfig({ nao_gostei: [...new Set([...(cfg.nao_gostei || []), rk])] }); toast('Prato retirado do cardápio'); return; }
   const nt = e.target.closest('.recNota'); if (nt) { await saveConfig({ notas: { ...(cfg.notas || {}), [rk]: Number(nt.dataset.n) } }); return redesenha(Number(box.querySelector('.recP').textContent)); }
 });
 

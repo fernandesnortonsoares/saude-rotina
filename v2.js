@@ -75,12 +75,12 @@ async function renderCompras() {
     h += `<div class="card"><h3 style="margin-top:0">${s}</h3>`;
     texto += `\n${s.toUpperCase()}\n`;
     secs[s].sort((x, y) => ALIMENTOS[x[0]].nome.localeCompare(ALIMENTOS[y[0]].nome)).forEach(([a, g]) => {
-      const [q, nUn] = qtdCompra(a, g), pr = Number(precos[a]) || (typeof PRECO_MEDIO !== 'undefined' ? PRECO_MEDIO[a] || 0 : 0), custo = pr * nUn, estacao = typeof ESTACAO !== 'undefined' && (ESTACAO[new Date().getMonth() + 1] || []).includes(a);
+      const [q, nUn] = qtdCompra(a, g), pr = typeof precoCompra === 'function' ? precoCompra(a) : Number(precos[a]) || 0, custo = pr * nUn, estacao = typeof ESTACAO !== 'undefined' && (ESTACAO[new Date().getMonth() + 1] || []).includes(a);
       if (!tenho[a]) total += custo;
       if (!tenho[a]) texto += `- ${ALIMENTOS[a].nome}: ${q}\n`;
       h += `<div class="it" style="grid-template-columns:28px 1fr 96px"><input type="checkbox" class="c_tenho" data-a="${a}" ${tenho[a] ? 'checked' : ''} aria-label="Já tenho">
       <div style="${tenho[a] ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(ALIMENTOS[a].nome)}${estacao ? ' <span class="tag">🌱 estação</span>' : ''}<div class="plan">${q}${custo ? ' · R$ ' + custo.toFixed(2).replace('.', ',') : ''}</div></div>
-      <input type="number" step="0.01" class="c_preco" data-a="${a}" placeholder="${typeof PRECO_MEDIO !== 'undefined' && PRECO_MEDIO[a] ? '≈ ' + PRECO_MEDIO[a] : 'R$'}/${ALIMENTOS[a].un === 'kg' ? 'kg' : 'un.'}" value="${precos[a] ?? ''}"></div>`;
+      <input type="number" step="0.01" class="c_preco" data-a="${a}" placeholder="${typeof precoCompra === 'function' && !precos[a] && precoCompra(a) ? '≈ ' + precoCompra(a).toFixed(2).replace('.', ',') : 'R$'}/${ALIMENTOS[a].un === 'kg' ? 'kg' : 'un.'}" value="${precos[a] ?? ''}"></div>`;
     });
     h += '</div>';
   });
