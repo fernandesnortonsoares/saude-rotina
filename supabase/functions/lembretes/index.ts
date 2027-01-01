@@ -52,19 +52,26 @@ Deno.serve(async (req) => {
   for (const s of subs || []) {
     const { data: p } = await sb.from('profiles').select('valid_until,is_admin,config,status').eq('id', s.user_id).maybeSingle();
     if (!p || (!p.is_admin && (p.status !== 'ativo' || !p.valid_until || new Date(p.valid_until) < new Date()))) continue;
-    const pr = { refeicoes: true, agua: true, cobrar: true, balanco: true, semanal: true, ...(s.prefs || {}) };
+    const pr = { refeicoes: true, agua: true, cobrar: true, balanco: true, semanal: true, volta: true, max_avisos: 12, ...(s.prefs || {}) };
+    // horários pela hora que a pessoa acorda (padrão 06:00), deslocando de -2 h a +3 h
+    const { data: av } = await sb.from('assessments').select('answers').eq('user_id', s.user_id).order('created_at', { ascending: false }).limit(1);
+    const ac = String(av?.[0]?.answers?.acorda || '06:00').split(':').map(Number);
+    const desl = Math.max(-120, Math.min(180, (ac[0] || 6) * 60 + (ac[1] || 0) - 360));
+    const REF = REFEICOES.map((r) => { const m = r.h * 60 + r.m + (r.key === 'ceia' ? Math.min(desl, 60) : desl); return { ...r, h: Math.floor(m / 60), m: m % 60 }; });
     const wd = ({ Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 } as Record<string, number>)[t.wd];
     const { data: plan } = await sb.from('plan_items').select('meal').eq('user_id', s.user_id).eq('weekday', wd).eq('ativo', true);
     const { data: mls } = await sb.from('meal_logs').select('meal,tipo,qtd').eq('user_id', s.user_id).eq('dia', t.dia);
-    const planejadas = REFEICOES.filter((r) => (plan || []).some((i) => i.meal === r.key));
+    const planejadas = REF.filter((r) => (plan || []).some((i) => i.meal === r.key));
     const anotada = (k: string) => (mls || []).some((l) => l.meal === k);
     const ue = s.ultimo_envio || {};
-    const msgs: { k: string; title: string; body: string; actions?: unknown[]; url?: string }[] = [];
+    const msgs: { k: string; title: string; body: string; actions?: unknown[]; url?: string; acoes?: Record<string, string> }[] = [];
     const janela = (h: number, m: number) => t.min >= h * 60 + m && t.min < h * 60 + m + 30;
-    if (pr.refeicoes) for (const r of REFEICOES) if (janela(r.h, r.m) && ue[r.key] !== t.dia) msgs.push({ k: r.key, title: `Hora do ${r.nome}`, body: tx('refeicao', t.dia, r.h) });
+    const acoesRef = (k: string) => ({ comi: `./?acao=comi&meal=${k}&dia=${t.dia}`, pulei: `./?acao=pulei&meal=${k}&dia=${t.dia}` });
+    const botoesRef = [{ action: 'comi', title: '✔ Comi como planejado' }, { action: 'pulei', title: 'Pulei' }];
+    if (pr.refeicoes) for (const r of REF) if (janela(r.h, r.m) && ue[r.key] !== t.dia && (plan || []).some((i) => i.meal === r.key)) msgs.push({ k: r.key, title: `Hora do ${r.nome}`, body: tx('refeicao', t.dia, r.h), actions: botoesRef, acoes: acoesRef(r.key) });
     // água: a cada 1h30, das 06:00 às 19:30 (10 copos de 250 ml); não avisa quem já está em dia
     if (pr.agua) for (let i = 0; i < 10; i++) {
-      const m = 360 + i * 90, k = 'agua' + m;
+      const m = 360 + desl + i * 90, k = 'agua' + (360 + i * 90);
       if (!(t.min >= m && t.min < m + 30) || ue[k] === t.dia) continue;
       const { data: dl } = await sb.from('daily_logs').select('categoria,dados').eq('user_id', s.user_id).eq('dia', t.dia).in('categoria', ['liquidos', 'agua']);
       const liq = dl?.find((x) => x.categoria === 'liquidos')?.dados, ag = dl?.find((x) => x.categoria === 'agua')?.dados;
@@ -81,7 +88,7 @@ Deno.serve(async (req) => {
     if (s.prefs?.caminhar) for (const [h, m] of [[13, 0], [19, 30]]) if (janela(h, m) && ue['cam' + h] !== t.dia) msgs.push({ k: 'cam' + h, title: 'Caminhada leve 🚶', body: tx('caminhar', t.dia, h) });
     if (s.prefs?.respirar && janela(21, 30) && ue.resp !== t.dia) msgs.push({ k: 'resp', title: 'Respiração antes de dormir 🌙', body: tx('respirar', t.dia), url: './?ir=respirar' });
     // cobrança: 1 hora depois do horário, refeição planejada e não anotada
-    if (pr.cobrar) for (const r of planejadas) { const m = r.h * 60 + r.m + 60; if (r.key !== 'ceia' && t.min >= m && t.min < m + 30 && !anotada(r.key) && ue['cob' + r.key] !== t.dia) msgs.push({ k: 'cob' + r.key, title: `Você ainda não anotou o ${r.nome}`, body: 'Um toque resolve: abra e marque "Comi como planejado", troque o que mudou ou marque que pulou.', url: './?ir=refeicoes' }); }
+    if (pr.cobrar) for (const r of planejadas) { const m = r.h * 60 + r.m + 60; if (r.key !== 'ceia' && t.min >= m && t.min < m + 30 && !anotada(r.key) && ue['cob' + r.key] !== t.dia) msgs.push({ k: 'cob' + r.key, title: `Você ainda não anotou o ${r.nome}`, body: 'Responda aqui mesmo, sem abrir o app.', url: './?ir=refeicoes', actions: botoesRef, acoes: acoesRef(r.key) }); }
     // balanço do dia às 21:00
     if (pr.balanco && janela(21, 0) && ue.balanco !== t.dia) {
       const feitas = planejadas.filter((r) => anotada(r.key) && r.key !== 'ceia');
@@ -92,7 +99,7 @@ Deno.serve(async (req) => {
       const ml = liq?.itens?.length ? liq.itens.filter((x: [string, number]) => CONTA.includes(x[0])).reduce((a: number, x: [string, number]) => a + x[1], 0) : (ag?.copos || 0) * 250;
       const treino = !!dl?.find((x) => x.categoria === 'treino');
       const body = `Refeições: ${feitas.length} de ${planejadas.filter((r) => r.key !== 'ceia').length}${trocas ? ` (${trocas} troca${trocas > 1 ? 's' : ''})` : ''} · Líquidos: ${(ml / 1000).toFixed(1).replace('.', ',')} L · Treino: ${treino ? 'feito' : 'não anotado'}${faltam.length ? `. Falta anotar: ${faltam.join(', ')}.` : '. Dia completo! 👏'}`;
-      msgs.push({ k: 'balanco', title: 'Balanço do seu dia', body, url: './?ir=inicio' });
+      msgs.push({ k: 'balanco', title: 'Balanço do seu dia', body, url: faltam.length ? './?ir=fechar' : './?ir=inicio', actions: faltam.length ? [{ action: 'fechar', title: 'Fechar o dia' }] : [], acoes: { fechar: './?ir=fechar' } });
     }
     if (pr.semanal && t.wd === 'Sun' && janela(20, 30) && ue.semanal !== t.dia) msgs.push({ k: 'semanal', title: 'Seu balanço da semana está pronto', body: 'Veja os dias completos, a refeição mais pulada, as trocas e as metas para a próxima semana.', url: './?ir=relatorio' });
     const ultimoRegistro = async () => {
@@ -100,10 +107,12 @@ Deno.serve(async (req) => {
       const { data: d2 } = await sb.from('meal_logs').select('dia').eq('user_id', s.user_id).order('dia', { ascending: false }).limit(1);
       return [d1?.[0]?.dia, d2?.[0]?.dia].filter(Boolean).sort().pop();
     };
-    if (s.prefs?.parado && janela(9, 0) && ue.parado !== t.dia) {
+    if ((s.prefs?.parado || pr.volta) && janela(9, 0) && ue.parado !== t.dia) {
       const ult = await ultimoRegistro();
       const dias = ult ? Math.floor((new Date(t.dia).getTime() - new Date(ult).getTime()) / 86400000) : 99;
-      if (dias >= 3) msgs.push({ k: 'parado', title: 'Sentimos sua falta', body: 'A sua disciplina é o principal componente do sistema. Que tal registrar o sono de hoje?' });
+      if (dias >= 14 && dias < 99 && ue.volta14 !== ult) { msgs.push({ k: 'parado', title: 'O que atrapalhou? 💚', body: 'Conte em um toque e o app se ajusta a você: menos avisos, pratos mais práticos ou metas menores.', url: './?ir=motivo' }); ue.volta14 = ult; }
+      else if (dias >= 7 && dias < 14 && ue.volta7 !== ult) { const seqM = p.config?.resumo?.seq_maior || p.config?.seq_maior || 0; msgs.push({ k: 'parado', title: 'Você já conquistou muito', body: `${seqM ? `Sua maior sequência foi de ${seqM} dias. ` : ''}Recomeçar é só anotar uma refeição hoje. Um toque e pronto.`, url: './?ir=inicio' }); ue.volta7 = ult; }
+      else if (dias >= 3 && dias < 7) msgs.push({ k: 'parado', title: 'Sentimos sua falta', body: 'A sua disciplina é o principal componente do sistema. Que tal registrar o sono de hoje?' });
     }
     // sequência em risco às 20:00
     const seq = p.config?.resumo?.seq || 0;
@@ -111,10 +120,12 @@ Deno.serve(async (req) => {
       const ult = await ultimoRegistro();
       if (ult !== t.dia) msgs.push({ k: 'seq', title: `Seus ${seq} dias seguidos estão em risco 🔥`, body: tx('seq', t.dia) });
     }
+    if (!ue.cont || ue.cont.dia !== t.dia) ue.cont = { dia: t.dia, n: 0 };
     for (const m of msgs) {
+      if (ue.cont.n >= Number(pr.max_avisos || 12)) break; // limite de avisos por dia escolhido pela pessoa
       try {
-        await webpush.sendNotification(s.dados, JSON.stringify({ title: m.title, body: m.body, tag: m.k, actions: m.actions, url: m.url }));
-        ue[m.k] = t.dia; enviados++;
+        await webpush.sendNotification(s.dados, JSON.stringify({ title: m.title, body: m.body, tag: m.k, actions: m.actions, url: m.url, acoes: (m as { acoes?: unknown }).acoes }));
+        ue[m.k] = t.dia; enviados++; ue.cont.n++;
         await sb.from('profiles').update({ push_ok_em: new Date().toISOString(), push_erro: null }).eq('id', s.user_id);
       } catch (e) {
         const code = (e as { statusCode?: number }).statusCode;

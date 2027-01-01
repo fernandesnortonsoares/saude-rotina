@@ -3,6 +3,13 @@
 window.AJUDA = {
   VERSAO: '2.18 — 01/01/2027',
   NOVIDADES: [
+    'Começo rápido: quem chega responde só 8 perguntas e o plano já sai pronto. As outras aparecem aos poucos, 2 por dia, na tela inicial.',
+    'Responda pelo próprio aviso: "Comi como planejado" ou "Pulei", sem abrir o app.',
+    'Botão "Fechar o dia em 30 segundos": refeições, sono, treino e água numa tela só.',
+    'Primeira semana guiada, com uma tarefa por dia.',
+    'Botão "Hoje está puxado": no dia corrido, a meta cai para o mínimo e a sequência não quebra.',
+    'Se você sumir, o app chama de volta e pergunta o que atrapalhou, para se ajustar a você.',
+    'Os avisos seguem a hora em que você acorda, e dá para escolher o máximo de avisos por dia.',
     'Cardápio com 2.199 receitas: cada grupo tem de 190 a 235 pratos, e nada se repete por cerca de 6 meses se você quiser.',
     'Meu plano › Variedade do cardápio: variar ao máximo, variar com os favoritos ou repetir mais; e pessoas da casa.',
     'Receita completa: porções, custo aproximado, estação, favoritos, fixar prato e nota.',

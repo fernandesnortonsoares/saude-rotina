@@ -270,9 +270,9 @@ async function renderLembretes() {
   const suporta = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   const reg = suporta ? await navigator.serviceWorker.register('sw.js') : null;
   const sub = reg ? await reg.pushManager.getSubscription() : null;
-  let prefs = { refeicoes: true, agua: true, cobrar: true, balanco: true, parado: true, semanal: true, levantar: false, levantar_min: 60, caminhar: false, respirar: false };
+  let prefs = { refeicoes: true, agua: true, cobrar: true, balanco: true, volta: true, max_avisos: 12, parado: true, semanal: true, levantar: false, levantar_min: 60, caminhar: false, respirar: false };
   if (sub) { const { data } = await sb.from('push_subscriptions').select('prefs').eq('endpoint', sub.endpoint).maybeSingle(); if (data) prefs = { cobrar: true, balanco: true, ...data.prefs }; }
-  const P = [['refeicoes', 'Hora de cada refeição (06:30, 12:30, 15:30, 19:00, 21:00)'], ['cobrar', 'Cobrar 1 hora depois quando a refeição não foi anotada'], ['balanco', 'Balanço do dia às 21:00 e da semana no domingo às 20:30'], ['agua', 'Água a cada 1h30 (06:00 às 19:30), só se estiver atrasado'], ['levantar', 'Pausa ativa para levantar da cadeira (dias úteis, 9h às 17h)'], ['caminhar', 'Caminhada leve de 10 minutos depois do almoço e do jantar'], ['respirar', 'Respiração guiada antes de dormir (21:30)'], ['parado', 'Aviso quando ficar 3 dias sem registrar (9h)'], ['semanal', 'Relatório da semana pronto (segunda, 8h)']];
+  const P = [['refeicoes', 'Hora de cada refeição (06:30, 12:30, 15:30, 19:00, 21:00)'], ['cobrar', 'Cobrar 1 hora depois quando a refeição não foi anotada'], ['balanco', 'Balanço do dia às 21:00 e da semana no domingo às 20:30'], ['volta', 'Se eu sumir, me chamar de volta (3, 7 e 14 dias)'], ['agua', 'Água a cada 1h30 (06:00 às 19:30), só se estiver atrasado'], ['levantar', 'Pausa ativa para levantar da cadeira (dias úteis, 9h às 17h)'], ['caminhar', 'Caminhada leve de 10 minutos depois do almoço e do jantar'], ['respirar', 'Respiração guiada antes de dormir (21:30)'], ['parado', 'Aviso quando ficar 3 dias sem registrar (9h)'], ['semanal', 'Relatório da semana pronto (segunda, 8h)']];
   let h = `<div class="card"><h2>🔔 Lembretes no celular</h2>`;
   if (!suporta) h += `<div class="alert">Este navegador não aceita notificações. No iPhone, primeiro instale o app: Safari → Compartilhar → Adicionar à Tela de Início, e abra pelo ícone.</div>`;
   else h += `<p>Situação: <b>${sub ? 'ativados neste aparelho' : 'desligados neste aparelho'}</b></p>
@@ -281,7 +281,8 @@ async function renderLembretes() {
   <p class="mut">Cada aparelho (celular, computador) precisa ser ativado separado. No iPhone, só funciona com o app instalado na Tela de Início.</p>`;
   h += `<p class="mut">Lembretes por e-mail ainda não estão ligados: dependem de uma conta num serviço de envio de e-mails.</p></div>`;
   $('#app').innerHTML = h;
-  const lerPrefs = () => { const o = {}; document.querySelectorAll('.lp').forEach((c) => (o[c.dataset.k] = c.checked)); o.levantar_min = Number($('#levMin')?.value || 60); return o; };
+  const lerPrefs = () => { const o = {}; document.querySelectorAll('.lp').forEach((c) => (o[c.dataset.k] = c.checked)); o.levantar_min = Number($('#levMin')?.value || 60); o.max_avisos = Number($('#maxAv')?.value || 12); return o; };
+  const sv0 = $('#l_salvar'); if (sv0) sv0.insertAdjacentHTML('beforebegin', `<div class="q"><div>Máximo de avisos por dia</div><select id="maxAv">${[4, 6, 8, 10, 12, 16, 20].map((n) => `<option ${Number(prefs.max_avisos || 12) === n ? 'selected' : ''} value="${n}">${n} avisos</option>`).join('')}</select><div class="mut">Os horários seguem a hora que você acorda, informada na avaliação.</div></div>`);
   const lb = document.querySelector('.lp[data-k="levantar"]'); if (lb) lb.parentElement.insertAdjacentHTML('beforeend', ` a cada <select id="levMin">${[30, 45, 60].map((m) => `<option ${Number(prefs.levantar_min || 60) === m ? 'selected' : ''} value="${m}">${m} min</option>`).join('')}</select>`);
   const on = $('#l_on'); if (on) on.onclick = async () => {
     try {

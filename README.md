@@ -175,3 +175,8 @@ Paleta principal índigo e violeta com destaque coral (`--ac`, `--ac2`), fonte N
 - Rodízio de 182 dias: ordem própria por pessoa (hash do usuário) e índice pelo número do dia; modos `config.variedade` = max | fav | pouco; `config.fixos` (1x por semana), `config.fav`, `config.notas`, `config.nao_gostei`.
 - `receitaHTML` nova (porções, custo por `PRECO_MEDIO` ou preço informado, estação por `ESTACAO`, favoritos, fixar, nota, tirar do cardápio) e `modoCozinhar` (Wake Lock, cronômetro pelo texto do passo).
 - Lista de compras usa preço médio aproximado quando a pessoa não informou e marca itens da estação. Pessoas da casa no cartão Variedade.
+
+## Fase 2 (menos esforço e menos abandono) — parte da versão 2.18
+- `v11.js`: avaliação curta de 8 passos quando não há avaliação (cria o plano modelo se vazio); perguntas restantes 2 por dia (`config.perg_puladas`); `renderFecharDia`; primeira semana guiada (`config.inicio_em`); dia puxado (`config.puxado[dia]`, garante `MIN_SEQ` com 2 refeições ou 1 L); `renderMotivo` com ajustes; ações vindas do aviso `?acao=comi|pulei&meal=&dia=` e `?ir=fechar|motivo`.
+- `sw.js`: botões do aviso abrem a URL de `data.acoes[action]`.
+- Função `lembretes` (no repositório, publicar junto): horários deslocados pela hora de acordar (`answers.acorda`), botões Comi/Pulei nos avisos de refeição e cobrança, "Fechar o dia" no balanço, volta em 3/7/14 dias, limite `prefs.max_avisos`.

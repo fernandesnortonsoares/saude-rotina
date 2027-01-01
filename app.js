@@ -51,6 +51,7 @@ async function boot() {
   await tratarAtalhoBeber();
   const { data: a } = await sb.from('assessments').select('*').order('created_at', { ascending: false }).limit(1);
   S.assess = a && a[0] ? a[0] : null;
+  if (!S.assess && typeof renderAvaliacaoCurta === 'function') return renderAvaliacaoCurta();
   go(S.tab);
 }
 
