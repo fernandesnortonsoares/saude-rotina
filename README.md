@@ -185,3 +185,8 @@ Paleta principal índigo e violeta com destaque coral (`--ac`, `--ac2`), fonte N
 - `v12.js`: alimentos novos (couve-flor, aveia, kiwi, melancia, abacaxi, cacau), receitas novas (couve-flor, saladas com fruta e sem alface, vitaminas), `TEMPEROS` (3 jeitos por alimento), `RENDE` (cru x pronto), `CONSERVA` (dicas na lista de compras), aviso de pouca proteína em vitaminas.
 - Cartões desenhados no app (`CARTOES`, tela `renderCartoes`, atalho em Mais e no Início).
 - Fase 3: mascote Broto (`brotoFala`), liga semanal comparando só os pontos da própria pessoa (`LIGAS`), baú do dia ao fechar o dia (`config.bau`), lição do dia (`LICOES`, `config.licao_feita`). A proteção da sequência já existia (dias de folga).
+
+## Fases 4 e 5 — parte da versão 2.18
+- `v13.js`: tela `renderSaudeIntegral` (config `checkup`, `vacinas`, `vicios`, `desafios`). Prazos: pressão anual a partir dos 20 anos (Ministério da Saúde); mamografia 50–69 anos a cada 2 anos (INCA); DNA-HPV 25–64 anos a cada 5 anos (INCA 2025); FIT 50–75 anos sem sintomas (Ministério da Saúde 2026). Aviso de exame atrasado no Início e bloco no relatório para o médico.
+- `v14.js`: porções caseiras em `dialogoExtra` (`PORCOES`), leitor de código de barras (`BarcodeDetector` + Open Food Facts, grava `tipo: 'extra'`), fila local de registros sem internet (`localStorage.sr_fila_offline`) e cache no `sw.js` (`sr-2.18`), integração com o Cupom, uai! (compartilhar lista e importar preços para `config.precos`).
+- Banco: `meal_logs_tipo_check` passou a aceitar `pulou` (usado desde a 2.17 em "Faltou anotar").

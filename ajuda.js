@@ -3,6 +3,11 @@
 window.AJUDA = {
   VERSAO: '2.18 — 01/01/2027',
   NOVIDADES: [
+    'Nova tela Saúde por inteiro (em Mais): exames e consultas com prazos do Ministério da Saúde e do INCA, caderneta de vacinas, contador de dias sem vícios e desafios de gastos. Exame atrasado aparece no Início e vai no relatório para o médico.',
+    'Registrar ficou mais fácil: escolha a medida caseira (colher, concha, xícara, fatia) e o app calcula os gramas.',
+    'Leitor de código de barras: aponte a câmera para o produto e veja açúcar, sódio e gordura, com alerta quando há excesso.',
+    'Funciona sem internet: o que você anotar fica guardado e é enviado quando a conexão voltar.',
+    'Cupom, uai!: envie a lista de compras para o app e traga de volta os preços reais das suas compras.',
     'Conheça o Broto, seu mascote: ele avisa o que falta no dia e comemora com você.',
     'Liga da semana (Bronze, Prata, Ouro e Diamante), só com os seus pontos: você compete com você mesmo.',
     'Baú do dia: abre quando você fecha o dia e traz uma receita surpresa, uma dica ou uma proteção da sequência.',
