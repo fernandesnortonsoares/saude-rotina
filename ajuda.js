@@ -1,8 +1,13 @@
 // Treinamento de uso do sistema. Atualize este arquivo sempre que o app mudar
 // e aumente a VERSAO para que todos vejam o aviso de novidades.
 window.AJUDA = {
-  VERSAO: '2.17 — 30/12/2026',
+  VERSAO: '2.18 — 01/01/2027',
   NOVIDADES: [
+    'Cardápio com 2.199 receitas: cada grupo tem de 190 a 235 pratos, e nada se repete por cerca de 6 meses se você quiser.',
+    'Meu plano › Variedade do cardápio: variar ao máximo, variar com os favoritos ou repetir mais; e pessoas da casa.',
+    'Receita completa: porções, custo aproximado, estação, favoritos, fixar prato, nota e "não quero mais ver".',
+    'Modo cozinhar: passo a passo com letra grande, tela acesa e cronômetro.',
+    'Lista de compras com preço médio aproximado já preenchido e marcação do que está na estação.',
     'Tela inicial: alerta quando os avisos estão desligados no aparelho, com o botão "Ligar avisos" e um aviso de teste para conferir.',
     'Cartão "Faltou anotar": as refeições dos últimos 7 dias sem registro, com "Comi como planejado", "Pulei" ou "Anotar diferente".',
     'Balanço de hoje na tela inicial: situação de cada refeição, proteína, calorias, carboidrato, gordura, sal, líquidos e o que melhorar.',
@@ -125,11 +130,14 @@ window.AJUDA = {
       'O Relatório da semana mostra o que você usou, o que não usou, o seu avanço e onde a dieta está falhando mais.'
     ]},
     { t: '7. Receitas e lista de compras', p: [
-      'Se o seu plano é antigo, vá em Meu plano, apague os itens e toque em "Carregar plano modelo com receitas".',
+      'Se o seu plano é antigo, vá em Meu plano e toque em "Trocar pelo plano modelo".',
+      'Em Meu plano › Variedade do cardápio, escolha: variar ao máximo (nada se repete por cerca de 6 meses), variar com os favoritos ou repetir mais para ficar prático. Ali também vai o número de pessoas da casa.',
       'Em Registrar, cada item mostra o prato do dia e o peso pronto. Toque em "ver receita" para ver ingredientes e preparo.',
       'Comeu tudo como estava no plano? Toque em "Comi como planejado" na refeição. Se comeu menos ou mais, corrija o número.',
       'A tela Receitas mostra os pratos de qualquer dia; use as setas para ver os próximos.',
-      'Em Lista de compras escolha semanal ou mensal e quantas pessoas comem em casa. Marque o que já tem e informe preços para ver o total. Frutas e verduras: compre toda semana.'
+      'Em cada receita: mude as porções com − e +, veja o custo aproximado, favorite (♥), fixe um prato para voltar 1 vez por semana, dê nota ou tire do cardápio.',
+      'Toque em "Modo cozinhar": um passo por tela, com letra grande, tela sempre acesa e cronômetro nos passos que têm tempo.',
+      'Em Lista de compras escolha semanal ou mensal e quantas pessoas comem em casa. Marque o que já tem; o total usa um preço médio aproximado, e você pode trocar pelo preço do seu mercado. 🌱 marca o que está na estação (mais barato). Frutas e verduras: compre toda semana.'
     ]},
     { t: '8. Voz, treino e frase do dia', p: [
       'Em Registrar, toque em "Falar como foi o dia" e fale normalmente, citando as refeições. Ex.: "comi tudo no café, no almoço não comi a mandioca, bebi 8 copos de água e fiz o treino".',

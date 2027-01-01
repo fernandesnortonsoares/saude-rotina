@@ -30,7 +30,7 @@ async function renderReceitas() {
   const dia = S.recDia || hojeISO(), wd = weekday(dia);
   const { data: itens } = await sb.from('plan_items').select('*').eq('weekday', wd).eq('ativo', true).order('ordem');
   let h = `<div class="card row" style="justify-content:space-between"><button class="s" id="rprev">◀</button><b>Receitas de ${fmtDia(dia)}</b><button class="s" id="rnext">▶</button></div>
-  <div class="card"><p class="mut" style="margin:0">Semana ${semanaISO(dia) % 4 + 1} do rodízio de 4 semanas. As receitas mudam sozinhas a cada dia e a cada semana, sempre com as mesmas quantidades do plano.</p></div>`;
+  <div class="card"><p class="mut" style="margin:0">Rodízio de 6 meses: as receitas mudam sozinhas todo dia, sempre com as mesmas quantidades do plano. Escolha o quanto variar em Meu plano › Variedade do cardápio.</p></div>`;
   const com = (itens || []).filter((i) => i.receita);
   if (!com.length) h += `<div class="alert">Seu plano ainda não tem receitas. Em <b>Meu plano</b>, carregue o plano modelo com receitas.</div>`;
   for (const r of D.REFEICOES) {
@@ -70,22 +70,22 @@ async function renderCompras() {
   <div class="row"><button class="s cm ${modo === 'semana' ? 'tag' : ''}" data-m="semana">Semanal</button><button class="s cm ${modo === 'mes' ? 'tag' : ''}" data-m="mes">Mensal (4 semanas)</button>
   <button class="s" id="cprev">◀</button><span class="mut">a partir de ${new Date(ini + 'T12:00:00').toLocaleDateString('pt-BR')}</span><button class="s" id="cnext">▶</button></div>
   <div class="row" style="margin-top:8px"><span class="mut">Pessoas na casa</span><input type="number" min="1" id="c_pes" value="${pessoas}" style="width:80px"></div>
-  <p class="mut">Quantidades de ingredientes crus somadas das receitas do período, já com o rodízio. Marque o que já tem em casa. Informe o preço para ver o custo estimado. ${modo === 'mes' ? 'Frutas, verduras e laticínios duram pouco: compre esses toda semana.' : ''}</p></div>`;
+  <p class="mut">Quantidades de ingredientes crus somadas das receitas do período, já com o rodízio. Marque o que já tem em casa. O custo usa um preço médio aproximado; troque pelo preço do seu mercado para ficar exato. ${modo === 'mes' ? 'Frutas, verduras e laticínios duram pouco: compre esses toda semana.' : ''}</p></div>`;
   ordem.filter((s) => secs[s]).forEach((s) => {
     h += `<div class="card"><h3 style="margin-top:0">${s}</h3>`;
     texto += `\n${s.toUpperCase()}\n`;
     secs[s].sort((x, y) => ALIMENTOS[x[0]].nome.localeCompare(ALIMENTOS[y[0]].nome)).forEach(([a, g]) => {
-      const [q, nUn] = qtdCompra(a, g), pr = Number(precos[a]) || 0, custo = pr * nUn;
+      const [q, nUn] = qtdCompra(a, g), pr = Number(precos[a]) || (typeof PRECO_MEDIO !== 'undefined' ? PRECO_MEDIO[a] || 0 : 0), custo = pr * nUn, estacao = typeof ESTACAO !== 'undefined' && (ESTACAO[new Date().getMonth() + 1] || []).includes(a);
       if (!tenho[a]) total += custo;
       if (!tenho[a]) texto += `- ${ALIMENTOS[a].nome}: ${q}\n`;
       h += `<div class="it" style="grid-template-columns:28px 1fr 96px"><input type="checkbox" class="c_tenho" data-a="${a}" ${tenho[a] ? 'checked' : ''} aria-label="Já tenho">
-      <div style="${tenho[a] ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(ALIMENTOS[a].nome)}<div class="plan">${q}${custo ? ' · R$ ' + custo.toFixed(2).replace('.', ',') : ''}</div></div>
-      <input type="number" step="0.01" class="c_preco" data-a="${a}" placeholder="R$/${ALIMENTOS[a].un === 'kg' ? 'kg' : 'un.'}" value="${precos[a] ?? ''}"></div>`;
+      <div style="${tenho[a] ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(ALIMENTOS[a].nome)}${estacao ? ' <span class="tag">🌱 estação</span>' : ''}<div class="plan">${q}${custo ? ' · R$ ' + custo.toFixed(2).replace('.', ',') : ''}</div></div>
+      <input type="number" step="0.01" class="c_preco" data-a="${a}" placeholder="${typeof PRECO_MEDIO !== 'undefined' && PRECO_MEDIO[a] ? '≈ ' + PRECO_MEDIO[a] : 'R$'}/${ALIMENTOS[a].un === 'kg' ? 'kg' : 'un.'}" value="${precos[a] ?? ''}"></div>`;
     });
     h += '</div>';
   });
   if (sem.size) h += `<div class="card"><h3 style="margin-top:0">Itens do seu plano sem receita</h3><p class="mut">${[...sem].map(esc).join(', ')}. Eles não entram na soma.</p></div>`;
-  h += `<div class="card"><h2>Total estimado: R$ ${total.toFixed(2).replace('.', ',')}</h2><p class="mut">Só conta os itens com preço informado e que você ainda não tem.</p>
+  h += `<div class="card"><h2>Total estimado: R$ ${total.toFixed(2).replace('.', ',')}</h2><p class="mut">Usa o preço que você informar; onde ficou em branco, usa um preço médio aproximado. Não conta o que você já tem em casa.</p>
   <div class="row"><button class="b" id="c_copiar">Copiar lista</button><a class="s" style="text-decoration:none" target="_blank" href="https://wa.me/?text=${encodeURIComponent(texto)}">Enviar pelo WhatsApp</a><button class="s" id="c_limpa">Desmarcar tudo</button></div></div>`;
   $('#app').innerHTML = h;
   document.querySelectorAll('.cm').forEach((b) => (b.onclick = () => { S.compraModo = b.dataset.m; renderCompras(); }));

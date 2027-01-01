@@ -169,3 +169,9 @@ Paleta principal índigo e violeta com destaque coral (`--ac`, `--ac2`), fonte N
 - Diagnóstico: nenhum aparelho cadastrado em `push_subscriptions` e a chamada do pg_cron à função `lembretes` estourava o limite de 5 s (`net._http_response.timed_out`). O job passa a usar `timeout_milliseconds := 60000`.
 - Função `lembretes` (v6): conta os novos sucos; cobrança 1 h depois de refeição planejada sem registro (`cob<meal>`), balanço do dia às 21:00, balanço semanal no domingo 20:30 (antes segunda 08:00); aviso de teste quando chamada pelo próprio usuário (JWT); grava `profiles.push_ok_em` / `push_erro` / `push_erro_em`; respeita `status` do cadastro.
 - App (`v9.js`): alerta de avisos desligados, cartão "Faltou anotar" (tipo `pulou` em `meal_logs`), balanço do dia (nutrientes x `metasNutrientes`), atalhos de líquidos, balanço da semana no Relatório (`renderRelatorioV9`), coluna de avisos na Administração. `?ir=` aceita as seções do Registrar.
+
+## Versão 2.18 (Fase 1: cozinha e variedade)
+- `v10.js`: gerador de receitas por combinação (ovos, frutas, saladas, verduras, raízes, carnes, sopas, latas, ceias e complementos), chegando a 2.199 receitas; evita nomes repetidos no grupo; berinjela e gengibre na tabela.
+- Rodízio de 182 dias: ordem própria por pessoa (hash do usuário) e índice pelo número do dia; modos `config.variedade` = max | fav | pouco; `config.fixos` (1x por semana), `config.fav`, `config.notas`, `config.nao_gostei`.
+- `receitaHTML` nova (porções, custo por `PRECO_MEDIO` ou preço informado, estação por `ESTACAO`, favoritos, fixar, nota, tirar do cardápio) e `modoCozinhar` (Wake Lock, cronômetro pelo texto do passo).
+- Lista de compras usa preço médio aproximado quando a pessoa não informou e marca itens da estação. Pessoas da casa no cartão Variedade.

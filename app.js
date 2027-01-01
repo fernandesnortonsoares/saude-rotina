@@ -634,7 +634,7 @@ async function renderPlano() {
     }
     h += '</details>';
   }
-  h += dicasPerfilHTML() + jejumHTML();
+  h += variedadeHTML() + dicasPerfilHTML() + jejumHTML();
   h += `<div class="card row"><button class="s" data-go2="lembretes">🔔 Lembretes</button><button class="s" data-go2="privacidade">🔒 Privacidade e meus dados</button><button class="s" id="sair">Sair da conta</button></div>`;
   $('#app').innerHTML = h;
   const pm = $('#p_modelo'); if (pm) pm.onclick = carregarModelo;
