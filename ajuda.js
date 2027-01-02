@@ -1,8 +1,9 @@
 // Treinamento de uso do sistema. Atualize este arquivo sempre que o app mudar
 // e aumente a VERSAO para que todos vejam o aviso de novidades.
 window.AJUDA = {
-  VERSAO: '2.18 — 01/01/2027',
+  VERSAO: '2.19 — 02/01/2027',
   NOVIDADES: [
+    'Tela de abertura nova: topo verde com seus dias seguidos, anel de pontos, Broto com a dica do dia, atalhos de água, treino, sono e baú, e tudo o que falta resolver reunido num só botão.',
     'Nova tela Saúde por inteiro (em Mais): exames e consultas com prazos do Ministério da Saúde e do INCA, caderneta de vacinas, contador de dias sem vícios e desafios de gastos. Exame atrasado aparece no Início e vai no relatório para o médico.',
     'Registrar ficou mais fácil: escolha a medida caseira (colher, concha, xícara, fatia) e o app calcula os gramas.',
     'Leitor de código de barras: aponte a câmera para o produto e veja açúcar, sódio e gordura, com alerta quando há excesso.',

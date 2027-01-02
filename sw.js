@@ -1,5 +1,5 @@
 // Service worker do Saúde e Rotina: recebe os lembretes (push) e abre o app ao tocar.
-const CACHE = 'sr-2.18';
+const CACHE = 'sr-2.19';
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './manifest.json', './icon.svg']).catch(() => {}))); });
 // Modo sem internet: arquivos do próprio app vêm da rede quando há conexão e do cache quando não há.
 self.addEventListener('fetch', (e) => {
